@@ -3,6 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Leads — MAXX Events & Planners</title>
 <meta name="robots" content="noindex,nofollow">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -141,11 +147,14 @@
       <label class="sr-only" for="monthSel">Month</label>
       <select class="select select-sm" id="monthSel" style="width:auto"></select>
       <button class="btn-ui btn-sm" id="orderBtn" type="button" title="Toggle order"></button>
+      <label class="sr-only" for="channelSel">Channel</label>
+      <select class="select select-sm" id="channelSel" style="width:auto"></select>
     </div>
     <div class="toolbar-row">
       <div class="seg" id="statusSeg" role="group" aria-label="Status"></div>
       <button class="btn-ui btn-sm" id="expandBtn" type="button">Expand all</button>
       <button class="btn-ui btn-sm" id="collapseBtn" type="button">Collapse all</button>
+      <button class="btn-ui btn-sm" id="alertBtn" type="button">🔔 New-lead alerts</button>
     </div>
   </section>
 
@@ -169,7 +178,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="admin/config.js"></script>
 <script src="admin/js/auth.js"></script>
-<script src="js/maxx-leads.js?v=20261117"></script>
+<script src="js/maxx-leads.js?v=20261221"></script>
+<script src="admin/js/offline-cache.js"></script>
+<script src="admin/js/lead-alerts.js"></script>
 <script>
 (function () {
   'use strict';
@@ -185,7 +196,7 @@
   var drawerId = null;
   var drawerActivity = [];
   var userToggled = {};
-  var filters = { q: '', status: 'all', basis: 'event', year: 'all', month: 'all', order: 'desc' };
+  var filters = { q: '', status: 'all', channel: 'all', basis: 'event', year: 'all', month: 'all', order: 'desc' };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -249,6 +260,7 @@
   /* ---------- filtering + grouping ---------- */
   function matches(l) {
     if (filters.status !== 'all' && l.status !== filters.status) return false;
+    if (filters.channel !== 'all' && (l.channel || '') !== (filters.channel === 'none' ? '' : filters.channel)) return false;
     var q = filters.q.trim().toLowerCase();
     if (q) {
       var hay = [l.name, l.personName, l.phone, l.phoneE164, l.quoteCode, l.location, l.eventType, l.venueNote, l.budget].join(' ').toLowerCase();
@@ -344,6 +356,12 @@
     $('monthSel').innerHTML = ms;
     $('monthSel').disabled = filters.year === 'all';
     $('orderBtn').textContent = filters.order === 'desc' ? '↓ Newest first' : '↑ Oldest first';
+    var counts = {};
+    leads.forEach(function (l) { var k = l.channel || 'none'; counts[k] = (counts[k] || 0) + 1; });
+    $('channelSel').innerHTML = '<option value="all">All channels</option>' +
+      L.CHANNELS.concat([['none', 'Not set']]).filter(function (c) { return counts[c[0]]; }).map(function (c) {
+        return '<option value="' + c[0] + '"' + (filters.channel === c[0] ? ' selected' : '') + '>' + esc(c[1]) + ' (' + counts[c[0]] + ')</option>';
+      }).join('');
   }
 
   function leadRow(l) {
@@ -356,7 +374,7 @@
         (l.personName ? '<div class="cell-sub">' + esc(l.personName) + '</div>' : '') +
         (l.status === 'Incomplete' ? '<div class="cell-sub">' + (l.superseded ? 'Later booking from same number' : 'Stopped at: ' + esc(stepName(l.lastStep))) + '</div>' : '') + '</td>' +
       '<td data-label="Phone"><a class="phone" href="' + tel + '">' + esc(L.formatPhone(l.phone)) + '</a>' + (badPhone ? '<div class="cell-sub" style="color:var(--red)">Invalid number</div>' : '') + '</td>' +
-      '<td data-label="Event">' + esc(l.eventType || '—') + '</td>' +
+      '<td data-label="Event">' + esc(l.eventType || '—') + '<div class="cell-sub">via ' + esc(L.channelLabel(l.channel)) + '</div></td>' +
       '<td data-label="Event date">' + esc(fmtDay(l.date)) + '</td>' +
       '<td data-label="Location">' + esc(l.location || '—') + '</td>' +
       '<td data-label="Budget">' + esc(l.budget || '—') + '</td>' +
@@ -442,6 +460,17 @@
 
   function findLead(id) { for (var i = 0; i < leads.length; i++) if (leads[i].id === id) return leads[i]; return null; }
 
+  async function changeChannel(id, channel) {
+    try {
+      var saved = await L.updateLeadChannel(id, channel);
+      leads = leads.map(function (x) { return x.id === id ? Object.assign({}, x, { channel: saved.channel }) : x; });
+      toast('Channel saved: ' + L.channelLabel(saved.channel), 'ok');
+      render();
+    } catch (e) {
+      toast('Could not save channel: ' + ((e && e.message) || e) + ' (run DB migration 015)', 'err');
+    }
+  }
+
   async function changeStatus(id, status, selectEl) {
     var lead = findLead(id);
     if (!lead || lead.status === status) return;
@@ -503,7 +532,10 @@
         '<span class="' + pillClass(l.status) + '">' + esc(l.status) + '</span>' +
         '<label class="sr-only" for="dStatus">Change status</label>' +
         '<select class="select select-sm" id="dStatus" style="width:auto">' + STATUSES.map(function (s) { return '<option' + (s === l.status ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select>' +
-        '<a class="btn-ui btn-sm" href="' + (l.phoneE164 ? 'tel:+' + esc(l.phoneE164) : 'tel:' + esc(l.phone)) + '">📞 Call</a></div></div>' +
+        '<a class="btn-ui btn-sm" href="' + (l.phoneE164 ? 'tel:+' + esc(l.phoneE164) : 'tel:' + esc(l.phone)) + '">📞 Call</a></div>' +
+        '<div class="row-gap" style="margin-top:10px"><label for="dChannel" style="font-size:12px;opacity:.75">Came from</label>' +
+        '<select class="select select-sm" id="dChannel" style="width:auto"><option value="">Not set</option>' + L.CHANNELS.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === l.channel ? ' selected' : '') + '>' + esc(c[1]) + '</option>'; }).join('') + '</select>' +
+        (l.utm && l.utm.utm_campaign ? '<span class="cell-sub">Campaign: ' + esc(l.utm.utm_campaign) + '</span>' : '') + '</div></div>' +
 
       (l.status === 'Incomplete' ? '<div class="banner"><strong>Not confirmed.</strong> ' + (l.superseded ? 'This number made a later booking, so this draft can probably be ignored.' : 'The customer left the booking form at <strong>' + esc(stepName(l.lastStep)) + '</strong>. Send a follow-up below.') + '</div>' : '') +
       '<div class="section"><h3 class="section-title">Send WhatsApp</h3><div class="wa-box">' +
@@ -671,6 +703,7 @@
       Array.prototype.forEach.call($('basisSeg').children, function (c) { c.classList.toggle('on', c === b); });
       render();
     });
+    $('channelSel').addEventListener('change', function (e) { filters.channel = e.target.value; render(); });
     $('yearSel').addEventListener('change', function (e) { filters.year = e.target.value; filters.month = 'all'; render(); });
     $('monthSel').addEventListener('change', function (e) { filters.month = e.target.value; render(); });
     $('orderBtn').addEventListener('click', function () { filters.order = filters.order === 'desc' ? 'asc' : 'desc'; render(); });
@@ -727,6 +760,7 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && drawerId) closeDrawer(); });
     $('dBody').addEventListener('change', function (e) {
       if (e.target.id === 'dStatus') changeStatus(drawerId, e.target.value);
+      if (e.target.id === 'dChannel') changeChannel(drawerId, e.target.value);
       if (e.target.id === 'tplSel') {
         var ta = $('waMsg'); ta.dataset.dirty = '0';
         ta.value = L.buildMessage(e.target.value, findLead(drawerId));
@@ -768,6 +802,7 @@
       $('authBanner').innerHTML = 'Signed in as <strong>' + esc(me.email) + '</strong> · ' + esc(me.role) + ' · ' + esc(me.organization_name || 'All organizations');
       await load(false);
       var timer;
+      if (window.MaxxLeadAlerts) { MaxxLeadAlerts.bindButton($('alertBtn')); MaxxLeadAlerts.start(); }
       channel = L.subscribeLeads(function () { clearTimeout(timer); timer = setTimeout(function () { load(true); }, 600); });
     } catch (e) {
       console.error(e);
@@ -778,6 +813,11 @@
 
   window.addEventListener('beforeunload', function () { if (channel) L.unsubscribe(channel); });
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
 </script>
 </body>
 </html>

@@ -20,10 +20,28 @@
       },
     });
 
+    function storedSession() {
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (/^sb-.*-auth-token$/.test(k)) return JSON.parse(localStorage.getItem(k));
+        }
+      } catch (e) {}
+      return null;
+    }
+
     async function getSession() {
-      const { data, error } = await client.auth.getSession();
-      if (error) throw error;
-      return data.session;
+      // Offline (e.g. at the venue): token refresh can't reach Supabase, so trust the saved
+      // session for read-only viewing. Every write still needs a live, valid session.
+      if (navigator.onLine === false) return storedSession();
+      try {
+        const { data, error } = await client.auth.getSession();
+        if (error) throw error;
+        return data.session;
+      } catch (e) {
+        if (navigator.onLine === false) return storedSession();
+        throw e;
+      }
     }
 
     async function signIn(email, password) {

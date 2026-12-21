@@ -68,3 +68,14 @@
   font-weight: 600;
   box-shadow: inset 0 0 0 1px rgba(201, 168, 76, 0.25);
 }
+
+/* 2026-12: phones get one swipeable nav row instead of a tall wrapped block */
+@media (max-width: 760px) {
+  .header, .admin-header { padding: 10px 12px; gap: 8px; }
+  .nav, .admin-nav {
+    flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none; scroll-snap-type: x proximity;
+  }
+  .nav::-webkit-scrollbar, .admin-nav::-webkit-scrollbar { display: none; }
+  .nav > *, .admin-nav > * { flex: 0 0 auto; white-space: nowrap; scroll-snap-align: start; min-height: 38px; }
+}

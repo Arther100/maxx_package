@@ -84,6 +84,8 @@
       services: row.services || {},
       status: row.status || "New",
       source: row.source || "form",
+      channel: row.channel || "",
+      utm: row.utm || null,
       submittedAt: row.submitted_at || row.created_at || "",
       lastContactedAt: row.last_contacted_at || "",
       lastStep: row.last_step || 0,
@@ -110,6 +112,8 @@
       services: b.services || {},
       status: b.status || "New",
       source: b.source || "form",
+      channel: b.channel || undefined,
+      utm: b.utm || undefined,
       submitted_at: b.submittedAtIso || undefined,
       last_step: b.lastStep || undefined,
     };
@@ -145,6 +149,28 @@
     var res = await getClient()
       .from("leads")
       .update({ status: status })
+      .eq("id", leadId)
+      .select("*")
+      .maybeSingle();
+    if (res.error) throw res.error;
+    return mapLeadRow(res.data);
+  }
+
+
+  var CHANNELS = [
+    ["instagram", "Instagram"], ["meta_ad", "Meta ad"], ["facebook", "Facebook"], ["google", "Google search"],
+    ["google_ad", "Google ad"], ["whatsapp", "WhatsApp"], ["referral", "Referral"], ["vendor", "Vendor partner"],
+    ["youtube", "YouTube"], ["direct", "Direct / unknown"], ["other", "Other"]
+  ];
+  function channelLabel(c) {
+    for (var i = 0; i < CHANNELS.length; i++) if (CHANNELS[i][0] === c) return CHANNELS[i][1];
+    return c ? String(c) : "Not set";
+  }
+
+  async function updateLeadChannel(leadId, channel) {
+    var res = await getClient()
+      .from("leads")
+      .update({ channel: channel || null })
       .eq("id", leadId)
       .select("*")
       .maybeSingle();
@@ -208,10 +234,11 @@
 
   /* ---------- realtime ---------- */
 
-  function subscribeLeads(onChange) {
+  // name: give each listener its own channel (the dashboard and alerts both listen).
+  function subscribeLeads(onChange, name) {
     var client = getClient();
     return client
-      .channel("maxx-leads-changes")
+      .channel(name || "maxx-leads-changes")
       .on("postgres_changes", { event: "*", schema: "public", table: "leads" }, function (payload) {
         if (typeof onChange === "function") onChange(payload);
       })
@@ -341,6 +368,9 @@
     listLeads: listLeads,
     listActivity: listActivity,
     updateLeadStatus: updateLeadStatus,
+    updateLeadChannel: updateLeadChannel,
+    CHANNELS: CHANNELS,
+    channelLabel: channelLabel,
     logWhatsApp: logWhatsApp,
     addNote: addNote,
     subscribeLeads: subscribeLeads,

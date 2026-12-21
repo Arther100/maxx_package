@@ -76,3 +76,49 @@ Never commit the **service_role** key. Anon key in the browser is expected for S
 - Users page: create email/password/role from UI (after Edge Function deploy).
 - Event Feed page: click an event to see one combined feed from all managers; managers post on that screen.
 - Assign Users page: SuperAdmin/OpsAdmin assign managers/clients to events (separate from feed).
+
+## December 2026 additions
+
+### 1. Run DB migration 015 (lead channel tracking)
+In Supabase → SQL Editor, run `db/migrations/015_lead_channel_tracking.sql` (after 014).
+It adds `leads.channel` and `leads.utm`. Until it is run, everything keeps working;
+channels just are not saved.
+
+### 2. Tag your links so the dashboard knows where leads came from
+| Where | Link to use |
+| --- | --- |
+| Instagram bio | `https://<your-site>/?utm_source=instagram&utm_medium=bio` |
+| Meta (Instagram/Facebook) ads | `...?utm_source=instagram&utm_medium=paid&utm_campaign=<name>` |
+| Google Business Profile | `...?utm_source=google&utm_medium=gbp` |
+| Referral / Partner Programme | `...?ref=referral` |
+| Vendor partners | `...?ref=vendor` |
+
+The first channel a visitor arrives with is kept for 30 days on their phone.
+Leads you add by hand: pick "Customer came from" on Manual Entry, or change it in the lead drawer.
+
+### 3. Dashboard (`admin/index.html`)
+Month view: enquiries, quoted, bookings, estimated value (midpoint of customer budgets),
+the 3–5 bookings target, channels, "Reply now", upcoming confirmed events and unfinished bookings.
+
+### 4. New-lead alerts
+Tap "Turn on new-lead alerts" on the dashboard or Leads page and allow notifications.
+Alerts arrive while an admin screen is open (also in a background tab or the installed app).
+Needs Realtime on the `leads` table: Supabase → Database → Replication → enable `leads`.
+Alerts when every app is closed would need Web Push (server keys + an Edge Function) — not set up.
+
+### 5. Offline at the venue
+Open the dashboard, Events, Event Feed and Leads once while online. Without internet they then
+show the last saved copy with an "Offline" banner. Changes need internet. Sign Out wipes the copy.
+
+### 6. City pages + sitemap
+`python3 scripts/gen-city-pages.py` rebuilds `city/*.html`.
+Once you know the live address: `SITE_URL=https://your-domain python3 scripts/gen-city-pages.py`
+also writes `sitemap.xml` and adds it to `robots.txt`. Submit the sitemap in Google Search Console.
+
+### 7. After each deploy
+Bump `VERSION` in `sw.js` so phones pick up the new files.
+
+### 8. Tests
+`npm ci && npx playwright install chromium && npx playwright test` — 76 tests, phone + desktop.
+They fake Supabase and Google Sheets, so no test data reaches the real database.
+GitHub Actions runs them on every push.
