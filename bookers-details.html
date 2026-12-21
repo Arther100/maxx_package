@@ -34,37 +34,59 @@
 .tools-menu button:hover { background: rgba(201, 168, 76, .1); }
 .tools-menu small { display: block; color: var(--dim); font-size: 11px; margin-top: 2px; }
 
-.year { margin-bottom: 14px; border: 1px solid var(--mid); border-radius: var(--radius); background: rgba(244, 236, 221, .9); overflow: hidden; }
-.year > .grp-head { background: var(--charcoal); }
-.grp-head { -webkit-user-select: none; user-select: none; caret-color: transparent; width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: transparent; border: 0; color: var(--white); cursor: pointer; text-align: left; }
-.grp-head:hover { background: rgba(201, 168, 76, .05); }
-.chev { width: 18px; height: 18px; color: var(--gold); transition: transform .2s var(--ease); flex: none; }
-.open > .grp-head .chev { transform: rotate(90deg); }
-.grp-title { font-family: 'Marcellus', sans-serif; font-size: 26px; letter-spacing: .05em; line-height: 1; }
-.month .grp-title { font-size: 20px; color: var(--gold-light); }
-.grp-meta { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-.tag { font-size: 11px; color: var(--dim); border: 1px solid var(--mid); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
-.tag.gold { color: var(--gold); border-color: rgba(201, 168, 76, .35); }
-.tag.purple { color: #7B3F8C; border-color: rgba(155, 89, 182, .4); }
-.grp-body { display: none; }
-.open > .grp-body { display: block; }
-.month { border-top: 1px solid var(--mid); }
-.month > .grp-body { padding: 0 8px 10px; }
-
-.lt { width: 100%; border-collapse: collapse; font-size: 13px; }
-.lt th { text-align: left; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--mid); white-space: nowrap; }
-.lt td { padding: 11px 10px; border-bottom: 1px solid rgba(42, 42, 42, .6); vertical-align: middle; }
-.lt tr:last-child td { border-bottom: 0; }
-.lt tbody tr:hover td { background: rgba(201, 168, 76, .045); }
-.cell-name { font-weight: 600; }
-.cell-sub { color: var(--dim); font-size: 12px; }
-.link-cell { background: none; border: 0; padding: 0; color: var(--gold); font-family: ui-monospace, monospace; font-size: 12px; cursor: pointer; letter-spacing: .03em; }
-.link-cell:hover { text-decoration: underline; }
-.phone { color: var(--white); text-decoration: none; white-space: nowrap; }
-.phone:hover { color: var(--green); }
-.row-actions { display: flex; gap: 6px; align-items: center; justify-content: flex-end; flex-wrap: nowrap; }
-.warn-dot { display: inline-block; width: 7px; height: 7px; background: var(--red); border-radius: 50%; margin-right: 6px; vertical-align: middle; }
-
+/* ---- date-grouped lead list ---- */
+.dgroup { margin-bottom: 26px; }
+.dgroup-head { position: sticky; top: 64px; z-index: 5; display: flex; align-items: baseline; gap: 10px; padding: 10px 2px; background: var(--black); border-bottom: 1px solid var(--mid); margin-bottom: 8px; }
+.dgroup-title { font-family: 'Marcellus', serif; font-size: 22px; color: var(--gold); }
+.dgroup-sub { color: var(--muted); font-size: 13px; }
+.dgroup-count { margin-left: auto; color: var(--muted); font-size: 13px; }
+.lead { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.6fr) minmax(0, 1fr) auto; gap: 14px; align-items: center;
+  background: var(--charcoal); border: 1px solid var(--mid); border-radius: 12px; padding: 14px 16px; margin-bottom: 8px; cursor: pointer; }
+.lead:hover { border-color: rgba(91, 16, 32, .35); }
+.lead:focus-visible { outline: 2px solid #8A5F14; outline-offset: 2px; }
+.lead-name { font-weight: 600; font-size: 16px; color: var(--white); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.lead-sub { color: var(--muted); font-size: 13px; margin-top: 3px; }
+.lead-event { font-size: 14px; color: var(--white); }
+.lead-when { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.lead-budget { font-size: 14px; color: var(--white); }
+.lead-actions { display: flex; gap: 6px; align-items: center; }
+.lead-actions .select { min-width: 118px; }
+.dot-new { width: 8px; height: 8px; border-radius: 50%; background: var(--red); display: inline-block; }
+.pill { font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; border: 1px solid transparent; }
+.pill-new { background: #FDECEA; color: #B3261E; }
+.pill-incomplete { background: #F4ECDD; color: #6B5A55; border-color: #E3D6C0; }
+.pill-contacted { background: #EAF1FB; color: #1F4E8C; }
+.pill-quoted { background: #FFF4DE; color: #8A5F14; }
+.pill-confirmed { background: #E7F3EC; color: #1E7A44; }
+.pill-cancelled { background: #EEE; color: #555; }
+.filters { background: var(--charcoal); border: 1px solid var(--mid); border-radius: 12px; padding: 14px; display: grid; gap: 12px; margin-bottom: 18px; }
+.f-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.f-label { font-size: 13px; color: var(--muted); min-width: 64px; }
+.chipset { display: flex; gap: 6px; flex-wrap: wrap; }
+.fchip { background: var(--black); border: 1px solid var(--mid); color: var(--white); font: inherit; font-size: 13px; padding: 7px 13px; border-radius: 999px; cursor: pointer; }
+.fchip.on { background: var(--gold); border-color: var(--gold); color: #fff; }
+.fchip .n { opacity: .65; margin-left: 4px; }
+.range { display: none; gap: 8px; align-items: center; flex-wrap: wrap; }
+.range.show { display: flex; }
+.range input { min-width: 150px; }
+@media (max-width: 960px) {
+  .lead { grid-template-columns: 1fr auto; row-gap: 8px; }
+  .lead-mid, .lead-budget { grid-column: 1 / -1; }
+  .lead-actions { grid-column: 1 / -1; }
+  .lead-actions .btn-ui, .lead-actions .select { flex: 1; }
+  .dgroup-head { top: 108px; }
+  .f-label { min-width: 0; width: 100%; }
+}
+/* ---- drawer ---- */
+.facts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--mid); border: 1px solid var(--mid); border-radius: 12px; overflow: hidden; }
+.facts-grid div { background: var(--charcoal); padding: 10px 12px; }
+.facts-grid dt { font-size: 12px; color: var(--muted); }
+.facts-grid dd { margin: 2px 0 0; font-size: 15px; font-weight: 600; color: var(--white); word-break: break-word; }
+.quick { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.quick .btn-ui { flex: 1 1 auto; justify-content: center; }
+.btn-wa.btn-solid { color: #fff !important; }
+.facts-grid div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.compose summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { background: rgba(201, 168, 76, .08); border: 1px solid rgba(201, 168, 76, .18); color: var(--gold); font-size: 11px; padding: 3px 10px; border-radius: 999px; }
 .svc { background: var(--black); border: 1px solid var(--mid); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
@@ -111,7 +133,7 @@
   <div class="page-head">
     <div>
       <div class="eyebrow">Lead Management</div>
-      <h1 class="title">LEADS <span>&amp; BOOKINGS</span></h1>
+      <h1 class="title">Leads <span>&amp; bookings</span></h1>
       <p class="sub" id="authBanner">Checking login…</p>
     </div>
     <div class="actions">
@@ -132,30 +154,38 @@
 
   <section class="stats" id="stats" aria-label="Lead summary"></section>
 
-  <section class="toolbar" aria-label="Filters">
-    <div class="toolbar-row">
-      <div class="search">
+  <section class="filters" aria-label="Filters">
+    <div class="f-row">
+      <div class="search" style="flex:1 1 320px">
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="9" r="6"/><path d="m14 14 4 4"/></svg>
         <label class="sr-only" for="q">Search leads</label>
         <input class="input" id="q" type="search" placeholder="Search name, phone, reference, city, event…" autocomplete="off">
       </div>
-      <div class="seg" id="basisSeg" role="group" aria-label="Group by">
-        <button type="button" data-basis="event" class="on">By event date</button>
-        <button type="button" data-basis="received">By received date</button>
+      <div class="seg" id="basisSeg" role="group" aria-label="Which date">
+        <button type="button" data-basis="received" class="on">Received date</button>
+        <button type="button" data-basis="event">Event date</button>
       </div>
-      <label class="sr-only" for="yearSel">Year</label>
-      <select class="select select-sm" id="yearSel" style="width:auto"></select>
-      <label class="sr-only" for="monthSel">Month</label>
-      <select class="select select-sm" id="monthSel" style="width:auto"></select>
-      <button class="btn-ui btn-sm" id="orderBtn" type="button" title="Toggle order"></button>
+    </div>
+    <div class="f-row">
+      <span class="f-label">Date</span>
+      <div class="chipset" id="dateChips" role="group" aria-label="Date range"></div>
+      <div class="range" id="rangeBox">
+        <label class="sr-only" for="dFrom">From</label><input class="input" type="date" id="dFrom">
+        <span>to</span>
+        <label class="sr-only" for="dTo">To</label><input class="input" type="date" id="dTo">
+      </div>
+    </div>
+    <div class="f-row">
+      <span class="f-label">Status</span>
+      <div class="chipset" id="statusSeg" role="group" aria-label="Status"></div>
+    </div>
+    <div class="f-row">
+      <span class="f-label">More</span>
       <label class="sr-only" for="channelSel">Channel</label>
       <select class="select select-sm" id="channelSel" style="width:auto"></select>
-    </div>
-    <div class="toolbar-row">
-      <div class="seg" id="statusSeg" role="group" aria-label="Status"></div>
-      <button class="btn-ui btn-sm" id="expandBtn" type="button">Expand all</button>
-      <button class="btn-ui btn-sm" id="collapseBtn" type="button">Collapse all</button>
+      <button class="btn-ui btn-sm" id="orderBtn" type="button"></button>
       <button class="btn-ui btn-sm" id="alertBtn" type="button">🔔 New-lead alerts</button>
+      <button class="btn-ui btn-sm" id="clearBtn" type="button">Clear filters</button>
     </div>
   </section>
 
@@ -196,8 +226,7 @@
   var channel = null;
   var drawerId = null;
   var drawerActivity = [];
-  var userToggled = {};
-  var filters = { q: '', status: 'all', channel: 'all', basis: 'event', year: 'all', month: 'all', order: 'desc' };
+  var filters = { q: '', status: 'all', channel: 'all', basis: 'received', range: 'all', from: '', to: '', order: 'desc' };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -207,7 +236,7 @@
   }
   function stepName(n) {
     var names = L.STEP_NAMES || [];
-    return n && names[n - 1] ? names[n - 1] + ' (step ' + n + ' of ' + names.length + ')' : 'an early step';
+    return n && names[n - 1] ? names[n - 1] + ' (step ' + n + ')' : 'an early step';
   }
   // An Incomplete draft is "superseded" when the same phone later made a real booking.
   function markSuperseded() {
@@ -242,6 +271,43 @@
     if (isNaN(d.getTime())) return '';
     return d.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
   }
+  function addDays(ymd, n) {
+    var d = new Date(ymd + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  }
+  function startOfWeek(ymd) { // Monday
+    var d = new Date(ymd + 'T00:00:00Z'); var wd = (d.getUTCDay() + 6) % 7;
+    return addDays(ymd, -wd);
+  }
+  function monthLabel(ym) { return MONTHS[parseInt(ym.slice(5, 7), 10) - 1] + ' ' + ym.slice(0, 4); }
+  function ago(iso) {
+    var ms = Date.now() - new Date(iso).getTime();
+    if (!(ms >= 0)) return '';
+    var m = Math.floor(ms / 60000), h = Math.floor(m / 60), d = Math.floor(h / 24);
+    if (m < 60) return Math.max(1, m) + ' min ago';
+    if (h < 24) return h + ' h ago';
+    if (d < 30) return d + (d === 1 ? ' day ago' : ' days ago');
+    return fmtDay(istDate(iso));
+  }
+  // Presets depend on which date we filter by.
+  var PRESETS = {
+    received: [['all', 'All time'], ['today', 'Today'], ['7d', 'Last 7 days'], ['month', 'This month'], ['lastmonth', 'Last month'], ['custom', 'Custom']],
+    event: [['all', 'All dates'], ['today', 'Today'], ['next7', 'Next 7 days'], ['next30', 'Next 30 days'], ['month', 'This month'], ['past', 'Past events'], ['custom', 'Custom']]
+  };
+  function rangeBounds() {
+    var t0 = todayIst(), ym = t0.slice(0, 7);
+    switch (filters.range) {
+      case 'today': return [t0, t0];
+      case '7d': return [addDays(t0, -6), t0];
+      case 'next7': return [t0, addDays(t0, 6)];
+      case 'next30': return [t0, addDays(t0, 29)];
+      case 'month': return [ym + '-01', ym + '-31'];
+      case 'lastmonth': { var d = new Date(ym + '-01T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() - 1); var p = d.toISOString().slice(0, 7); return [p + '-01', p + '-31']; }
+      case 'past': return ['0000-01-01', addDays(t0, -1)];
+      case 'custom': return [filters.from || '0000-01-01', filters.to || '9999-12-31'];
+      default: return null;
+    }
+  }
   function leadDay(l) { return filters.basis === 'event' ? (l.date ? String(l.date).slice(0, 10) : '') : istDate(l.submittedAt); }
 
   /* ---------- toasts / errors ---------- */
@@ -267,43 +333,56 @@
       var hay = [l.name, l.personName, l.phone, l.phoneE164, l.quoteCode, l.location, l.eventType, l.venueNote, l.budget].join(' ').toLowerCase();
       if (hay.indexOf(q) === -1) return false;
     }
-    var day = leadDay(l);
-    if (filters.year !== 'all') {
-      if (!day || day.slice(0, 4) !== String(filters.year)) return false;
-      if (filters.month !== 'all' && parseInt(day.slice(5, 7), 10) - 1 !== Number(filters.month)) return false;
+    var b = rangeBounds();
+    if (b) {
+      var day = leadDay(l);
+      if (!day || day < b[0] || day > b[1]) return false;
     }
     return true;
   }
 
-  function groupLeads(list) {
-    var years = {};
-    list.forEach(function (l) {
-      var day = leadDay(l);
-      var y = day ? day.slice(0, 4) : 'nodate';
-      var m = day ? parseInt(day.slice(5, 7), 10) - 1 : 0;
-      years[y] = years[y] || { year: y, months: {}, total: 0 };
-      years[y].months[m] = years[y].months[m] || { month: m, leads: [] };
-      years[y].months[m].leads.push(l);
-      years[y].total++;
-    });
-    var dir = filters.order === 'desc' ? -1 : 1;
-    var out = Object.keys(years).filter(function (k) { return k !== 'nodate'; }).sort(function (a, b) { return (a - b) * dir; }).map(function (k) { return years[k]; });
-    if (years.nodate) out.push(years.nodate);
-    out.forEach(function (y) {
-      y.monthList = Object.keys(y.months).map(Number).sort(function (a, b) { return (a - b) * dir; }).map(function (m) {
-        var g = y.months[m];
-        // inside a month: event basis = soonest first; received basis = newest first
-        g.leads.sort(function (a, b) {
-          if (filters.basis === 'event') return (leadDay(a) || '').localeCompare(leadDay(b) || '');
-          return String(b.submittedAt).localeCompare(String(a.submittedAt));
-        });
-        return g;
-      });
-    });
-    return out;
+  // Plain-language date buckets.
+  function bucketOf(l) {
+    var day = leadDay(l), t0 = todayIst();
+    if (!day) return { key: 'z-none', title: filters.basis === 'event' ? 'No event date yet' : 'Unknown date', sub: '' };
+    if (filters.basis === 'received') {
+      if (day === t0) return { key: '0-today', title: 'Today', sub: fmtDay(t0) };
+      if (day === addDays(t0, -1)) return { key: '1-yday', title: 'Yesterday', sub: fmtDay(day) };
+      if (day >= startOfWeek(t0)) return { key: '2-week', title: 'Earlier this week', sub: '' };
+      if (day.slice(0, 7) === t0.slice(0, 7)) return { key: '3-month', title: 'Earlier this month', sub: monthLabel(t0.slice(0, 7)) };
+      return { key: '4-' + day.slice(0, 7), title: monthLabel(day.slice(0, 7)), sub: '' };
+    }
+    if (day === t0) return { key: '0-today', title: 'Today', sub: fmtDay(t0) };
+    if (day === addDays(t0, 1)) return { key: '1-tmrw', title: 'Tomorrow', sub: fmtDay(day) };
+    if (day > t0 && day <= addDays(t0, 7)) return { key: '2-week', title: 'Next 7 days', sub: '' };
+    if (day > t0) return { key: '3-' + day.slice(0, 7), title: monthLabel(day.slice(0, 7)), sub: 'Upcoming' };
+    return { key: '5-' + day.slice(0, 7), title: monthLabel(day.slice(0, 7)), sub: 'Past' };
   }
 
-  function isOpen(key, defaultOpen) { return key in userToggled ? userToggled[key] : defaultOpen; }
+  function groupLeads(list) {
+    var map = {}, order = [];
+    var dir = filters.order === 'desc' ? -1 : 1;
+    var sorted = list.slice().sort(function (a, b) {
+      var da = filters.basis === 'event' ? (leadDay(a) || '') : String(a.submittedAt);
+      var db = filters.basis === 'event' ? (leadDay(b) || '') : String(b.submittedAt);
+      // event date: upcoming soonest first, then past most recent first
+      if (filters.basis === 'event') {
+        var t0 = todayIst(), pa = da && da < t0, pb = db && db < t0;
+        if (pa !== pb) return pa ? 1 : -1;
+        return (pa ? -1 : 1) * da.localeCompare(db) * (filters.order === 'desc' ? 1 : -1);
+      }
+      return da.localeCompare(db) * dir;
+    });
+    sorted.forEach(function (l) {
+      var g = bucketOf(l);
+      if (!map[g.key]) { map[g.key] = { key: g.key, title: g.title, sub: g.sub, leads: [] }; order.push(g.key); }
+      map[g.key].leads.push(l);
+    });
+    var groups = order.map(function (k) { return map[k]; });
+    // No-date group always last.
+    groups.sort(function (a, b) { return (a.key === 'z-none') - (b.key === 'z-none'); });
+    return groups;
+  }
 
   /* ---------- rendering ---------- */
   function renderStats() {
@@ -339,24 +418,20 @@
     var items = ['all'].concat(STATUSES);
     $('statusSeg').innerHTML = items.map(function (s) {
       var n = s === 'all' ? leads.length : leads.filter(function (l) { return l.status === s; }).length;
-      return '<button type="button" data-status="' + s + '" class="' + (filters.status === s ? 'on' : '') + '">' + (s === 'all' ? 'All' : s) + ' <span style="opacity:.6">' + n + '</span></button>';
+      return '<button type="button" class="fchip' + (filters.status === s ? ' on' : '') + '" data-status="' + s + '" aria-pressed="' + (filters.status === s) + '">' + (s === 'all' ? 'All' : s) + '<span class="n">' + n + '</span></button>';
     }).join('');
   }
 
-  function renderYearMonthSelectors() {
-    var years = {};
-    leads.forEach(function (l) { var d = leadDay(l); if (d) years[d.slice(0, 4)] = true; });
-    var ys = Object.keys(years).sort().reverse();
-    if (filters.year !== 'all' && !years[filters.year]) { filters.year = 'all'; filters.month = 'all'; }
-    $('yearSel').innerHTML = '<option value="all">All years</option>' + ys.map(function (y) {
-      return '<option value="' + y + '"' + (String(filters.year) === y ? ' selected' : '') + '>' + y + '</option>';
+  function renderDateControls() {
+    var list = PRESETS[filters.basis];
+    if (!list.some(function (p) { return p[0] === filters.range; })) filters.range = 'all';
+    $('dateChips').innerHTML = list.map(function (p) {
+      return '<button type="button" class="fchip' + (filters.range === p[0] ? ' on' : '') + '" data-range="' + p[0] + '" aria-pressed="' + (filters.range === p[0]) + '">' + p[1] + '</button>';
     }).join('');
-    var ms = '<option value="all">All months</option>' + MONTHS.map(function (m, i) {
-      return '<option value="' + i + '"' + (String(filters.month) === String(i) ? ' selected' : '') + '>' + m + '</option>';
-    }).join('');
-    $('monthSel').innerHTML = ms;
-    $('monthSel').disabled = filters.year === 'all';
-    $('orderBtn').textContent = filters.order === 'desc' ? '↓ Newest first' : '↑ Oldest first';
+    $('rangeBox').classList.toggle('show', filters.range === 'custom');
+    $('orderBtn').textContent = filters.basis === 'event'
+      ? (filters.order === 'desc' ? 'Soonest first' : 'Latest first')
+      : (filters.order === 'desc' ? 'Newest first' : 'Oldest first');
     var counts = {};
     leads.forEach(function (l) { var k = l.channel || 'none'; counts[k] = (counts[k] || 0) + 1; });
     $('channelSel').innerHTML = '<option value="all">All channels</option>' +
@@ -366,75 +441,47 @@
   }
 
   function leadRow(l) {
-    var tel = l.phoneE164 ? 'tel:+' + l.phoneE164 : 'tel:' + esc(l.phone);
-    var needsReply = l.status === 'New';
     var badPhone = !l.phoneE164;
-    return '<tr data-id="' + esc(l.id) + '">' +
-      '<td data-label="Ref"><button class="link-cell" type="button" data-action="open">' + esc(l.quoteCode) + '</button></td>' +
-      '<td data-label="Customer"><div class="cell-name">' + (needsReply ? '<span class="warn-dot" title="Not contacted yet"></span>' : '') + esc(l.name) + '</div>' +
-        (l.personName ? '<div class="cell-sub">' + esc(l.personName) + '</div>' : '') +
-        (l.status === 'Incomplete' ? '<div class="cell-sub">' + (l.superseded ? 'Later booking from same number' : 'Stopped at: ' + esc(stepName(l.lastStep))) + '</div>' : '') + '</td>' +
-      '<td data-label="Phone"><a class="phone" href="' + tel + '">' + esc(L.formatPhone(l.phone)) + '</a>' + (badPhone ? '<div class="cell-sub" style="color:var(--red)">Invalid number</div>' : '') + '</td>' +
-      '<td data-label="Event">' + esc(l.eventType || '—') + '<div class="cell-sub">via ' + esc(L.channelLabel(l.channel)) + '</div></td>' +
-      '<td data-label="Event date">' + esc(fmtDay(l.date)) + '</td>' +
-      '<td data-label="Location">' + esc(l.location || '—') + '</td>' +
-      '<td data-label="Budget">' + esc(l.budget || '—') + '</td>' +
-      '<td data-label="Status"><select class="select select-sm" data-action="status" aria-label="Status for ' + esc(l.name) + '" style="width:auto">' +
-        STATUSES.map(function (s) { return '<option' + (s === l.status ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></td>' +
-      '<td class="td-actions" data-label=""><div class="row-actions">' +
+    var sub = l.status === 'Incomplete'
+      ? (l.superseded ? 'Later booking from the same number' : 'Stopped at ' + stepName(l.lastStep))
+      : (l.personName ? 'For ' + l.personName : L.formatPhone(l.phone));
+    var when = [l.date ? fmtDay(l.date) : 'No event date', l.location].filter(Boolean).join(', ');
+    return '<article class="lead" data-id="' + esc(l.id) + '" data-action="open" tabindex="0" aria-label="' + esc(l.name) + ', ' + esc(l.status) + '">' +
+      '<div><div class="lead-name">' + (l.status === 'New' ? '<span class="dot-new" title="Needs a reply"></span>' : '') + esc(l.name) +
+        ' <span class="' + pillClass(l.status) + '">' + esc(l.status) + '</span></div>' +
+        '<div class="lead-sub">' + esc(sub) + '</div></div>' +
+      '<div class="lead-mid"><div class="lead-event">' + esc(l.eventType || 'Event not chosen') + '</div><div class="lead-when">' + esc(when) + '</div></div>' +
+      '<div class="lead-budget">' + esc(l.budget || '—') + '<div class="lead-sub">' + esc(ago(l.submittedAt)) + ' · via ' + esc(L.channelLabel(l.channel)) + '</div></div>' +
+      '<div class="lead-actions">' +
+        '<label class="sr-only" for="st-' + esc(l.id) + '">Status</label><select class="select select-sm" id="st-' + esc(l.id) + '" data-action="status">' +
+        STATUSES.map(function (s) { return '<option' + (s === l.status ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select>' +
         '<button class="btn-ui btn-wa btn-sm" type="button" data-action="wa"' + (badPhone ? ' disabled' : '') + '>WhatsApp</button>' +
-        '<button class="btn-ui btn-sm" type="button" data-action="open">View</button></div></td>' +
-      '</tr>';
+      '</div></article>';
   }
 
   function render() {
     renderStats();
     renderStatusSeg();
-    renderYearMonthSelectors();
+    renderDateControls();
 
     var shown = leads.filter(matches);
-    $('countLine').textContent = leads.length ? 'Showing ' + shown.length + ' of ' + leads.length + ' leads — grouped by ' + (filters.basis === 'event' ? 'event date' : 'received date') : '';
+    var basisWord = filters.basis === 'event' ? 'event date' : 'date received';
+    $('countLine').textContent = leads.length ? shown.length + ' of ' + leads.length + ' leads, grouped by ' + basisWord : '';
 
     if (!leads.length) {
-      $('list').innerHTML = '<div class="empty"><div class="empty-icon">📋</div><div class="empty-title">NO LEADS YET</div><p class="empty-desc">When someone submits the booking form, their request appears here. You can also add one by hand.</p><a class="btn-ui btn-solid" href="manual-entry.html">Add a lead</a></div>';
+      $('list').innerHTML = '<div class="empty"><div class="empty-title">No leads yet</div><p class="empty-desc">When someone submits the booking form, their request appears here. You can also add one by hand.</p><a class="btn-ui" href="manual-entry.html">Add a lead</a></div>';
       return;
     }
     if (!shown.length) {
-      $('list').innerHTML = '<div class="empty"><div class="empty-icon">🔎</div><div class="empty-title">NOTHING MATCHES</div><p class="empty-desc">Try clearing the search, status or date filters.</p><button class="btn-ui" type="button" data-action="reset">Clear filters</button></div>';
+      $('list').innerHTML = '<div class="empty"><div class="empty-title">Nothing matches</div><p class="empty-desc">No leads for these filters. Try a wider date range or clear the filters.</p><button class="btn-ui" type="button" data-action="reset">Clear filters</button></div>';
       return;
     }
-
-    var curYear = todayIst().slice(0, 4);
-    // While searching / filtering by status, open every group so results are never hidden.
-    var autoOpen = filters.q.trim() !== '' || filters.status !== 'all';
-    var groups = groupLeads(shown);
-    $('list').innerHTML = groups.map(function (y) {
-      var yKey = 'y-' + y.year;
-      var yOpen = isOpen(yKey, autoOpen || y.year === 'nodate' || y.year >= curYear || groups.length === 1 || filters.year !== 'all');
-      var yConfirmed = 0;
-      y.monthList.forEach(function (m) { m.leads.forEach(function (l) { if (l.status === 'Confirmed') yConfirmed++; }); });
-      var months = y.monthList.map(function (m) {
-        var mKey = 'm-' + y.year + '-' + m.month;
-        var mOpen = isOpen(mKey, autoOpen || y.year === 'nodate' || y.year >= curYear || filters.year !== 'all');
-        var mNew = m.leads.filter(function (l) { return l.status === 'New'; }).length;
-        var mConf = m.leads.filter(function (l) { return l.status === 'Confirmed'; }).length;
-        var label = y.year === 'nodate' ? 'No event date' : MONTHS[m.month] + ' ' + y.year;
-        return '<div class="month' + (mOpen ? ' open' : '') + '">' +
-          '<button class="grp-head" type="button" data-toggle="' + mKey + '" aria-expanded="' + mOpen + '">' +
-          '<svg class="chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m7 4 6 6-6 6"/></svg>' +
-          '<span class="grp-title">' + esc(label) + '</span>' +
-          '<span class="grp-meta"><span class="tag gold">' + m.leads.length + ' lead' + (m.leads.length === 1 ? '' : 's') + '</span>' +
-          (mNew ? '<span class="tag">' + mNew + ' new</span>' : '') + (mConf ? '<span class="tag purple">' + mConf + ' confirmed</span>' : '') + '</span></button>' +
-          '<div class="grp-body"><table class="lt"><thead><tr><th>Ref</th><th>Customer</th><th>Phone</th><th>Event</th><th>Event date</th><th>Location</th><th>Budget</th><th>Status</th><th></th></tr></thead><tbody>' +
-          (mOpen ? m.leads.map(leadRow).join('') : '') + '</tbody></table></div></div>';
-      }).join('');
-      return '<section class="year' + (yOpen ? ' open' : '') + '">' +
-        '<button class="grp-head" type="button" data-toggle="' + yKey + '" aria-expanded="' + yOpen + '">' +
-        '<svg class="chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m7 4 6 6-6 6"/></svg>' +
-        '<span class="grp-title">' + (y.year === 'nodate' ? 'NO DATE' : esc(y.year)) + '</span>' +
-        '<span class="grp-meta"><span class="tag gold">' + y.total + ' lead' + (y.total === 1 ? '' : 's') + '</span>' +
-        (yConfirmed ? '<span class="tag purple">' + yConfirmed + ' confirmed</span>' : '') + '</span></button>' +
-        '<div class="grp-body">' + months + '</div></section>';
+    $('list').innerHTML = groupLeads(shown).map(function (g) {
+      var nNew = g.leads.filter(function (l) { return l.status === 'New'; }).length;
+      return '<section class="dgroup"><div class="dgroup-head"><h2 class="dgroup-title">' + esc(g.title) + '</h2>' +
+        (g.sub ? '<span class="dgroup-sub">' + esc(g.sub) + '</span>' : '') +
+        '<span class="dgroup-count">' + g.leads.length + ' lead' + (g.leads.length === 1 ? '' : 's') + (nNew ? ', ' + nNew + ' new' : '') + '</span></div>' +
+        g.leads.map(leadRow).join('') + '</section>';
     }).join('');
   }
 
@@ -528,45 +575,46 @@
       return '<div class="svc"><b>' + esc(k) + '</b><ul>' + l.vegMenus[k].map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul></div>';
     }).join('');
 
+    var tel = l.phoneE164 ? 'tel:+' + esc(l.phoneE164) : 'tel:' + esc(l.phone);
+    var fact = function (k, v) { return v ? '<div><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd></div>' : ''; };
     $('dBody').innerHTML =
-      '<div class="section"><div class="row-gap">' +
+      '<div class="section"><div class="quick">' +
         '<span class="' + pillClass(l.status) + '">' + esc(l.status) + '</span>' +
         '<label class="sr-only" for="dStatus">Change status</label>' +
         '<select class="select select-sm" id="dStatus" style="width:auto">' + STATUSES.map(function (s) { return '<option' + (s === l.status ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select>' +
-        '<a class="btn-ui btn-sm" href="' + (l.phoneE164 ? 'tel:+' + esc(l.phoneE164) : 'tel:' + esc(l.phone)) + '">📞 Call</a></div>' +
-        '<div class="row-gap" style="margin-top:10px"><label for="dChannel" style="font-size:12px;opacity:.75">Came from</label>' +
-        '<select class="select select-sm" id="dChannel" style="width:auto"><option value="">Not set</option>' + L.CHANNELS.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === l.channel ? ' selected' : '') + '>' + esc(c[1]) + '</option>'; }).join('') + '</select>' +
-        (l.utm && l.utm.utm_campaign ? '<span class="cell-sub">Campaign: ' + esc(l.utm.utm_campaign) + '</span>' : '') + '</div></div>' +
+        '<label class="sr-only" for="dChannel">Came from</label>' +
+        '<select class="select select-sm" id="dChannel" style="width:auto"><option value="">Came from: not set</option>' + L.CHANNELS.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === l.channel ? ' selected' : '') + '>Came from: ' + esc(c[1]) + '</option>'; }).join('') + '</select>' +
+      '</div><div class="quick" style="margin-top:10px">' +
+        '<a class="btn-ui" href="' + tel + '">Call ' + esc(L.formatPhone(l.phone)) + '</a>' +
+        '<button class="btn-ui btn-wa btn-solid" id="waJump" type="button"' + (l.phoneE164 ? '' : ' disabled') + '>WhatsApp</button>' +
+      '</div>' +
+      (l.utm && l.utm.utm_campaign ? '<p class="cell-sub" style="margin:8px 0 0">Ad campaign: ' + esc(l.utm.utm_campaign) + '</p>' : '') + '</div>' +
 
-      (l.status === 'Incomplete' ? '<div class="banner"><strong>Not confirmed.</strong> ' + (l.superseded ? 'This number made a later booking, so this draft can probably be ignored.' : 'The customer left the booking form at <strong>' + esc(stepName(l.lastStep)) + '</strong>. Send a follow-up below.') + '</div>' : '') +
-      '<div class="section"><h3 class="section-title">Send WhatsApp</h3><div class="wa-box">' +
-        (l.phoneE164 ? '' : '<div class="banner banner-error">This phone number looks invalid, so WhatsApp can\'t be opened. Fix the number first.</div>') +
-        '<div class="field"><label for="tplSel">Message template</label><select class="select" id="tplSel">' +
-          L.TEMPLATES.map(function (t) { return '<option value="' + t.key + '"' + (t.key === tplKey ? ' selected' : '') + '>' + esc(t.label) + '</option>'; }).join('') + '</select></div>' +
-        '<div class="field" style="margin-bottom:10px"><label for="waMsg">Message to ' + esc(L.formatPhone(l.phone)) + ' (you can edit)</label><textarea class="textarea" id="waMsg">' + esc(keepMsg) + '</textarea></div>' +
-        '<div class="row-gap"><button class="btn-ui btn-wa btn-solid" id="waSend" type="button"' + (l.phoneE164 ? '' : ' disabled') + '>Open in WhatsApp</button>' +
-        '<button class="btn-ui btn-sm" id="waCopy" type="button">Copy text</button></div>' +
-        '<p class="wa-hint">Opens WhatsApp with this message ready for ' + esc(l.name) + '. Press <b>Send</b> there. This lead is logged as “WhatsApp opened” below, and moves from New to Contacted. (The app cannot see whether you pressed Send.)</p>' +
-      '</div></div>' +
+      (l.status === 'Incomplete' ? '<div class="banner"><strong>Not confirmed.</strong> ' + (l.superseded ? 'This number made a later booking, so this draft can probably be ignored.' : 'The customer left the form at ' + esc(stepName(l.lastStep)) + '. Send the "complete your booking" message.') + '</div>' : '') +
+      (l.phoneE164 ? '' : '<div class="banner banner-error">This phone number looks invalid, so WhatsApp can\'t be opened.</div>') +
 
-      '<div class="section"><h3 class="section-title">Event</h3><dl class="kv">' +
-        '<dt>Event</dt><dd>' + esc(l.eventType || '—') + '</dd>' +
-        (l.personName ? '<dt>Person</dt><dd>' + esc(l.personName) + '</dd>' : '') +
-        '<dt>Date</dt><dd>' + esc(fmtDay(l.date)) + '</dd>' +
-        '<dt>Location</dt><dd>' + esc(l.location || '—') + '</dd>' +
-        '<dt>Venue</dt><dd>' + esc([l.venueType, l.venueNote].filter(Boolean).join(' — ') || '—') + '</dd>' +
-        '<dt>Budget</dt><dd>' + esc(l.budget || '—') + '</dd>' +
-        '<dt>Phone</dt><dd>' + esc(L.formatPhone(l.phone)) + '</dd>' +
-        '<dt>Received</dt><dd>' + esc(fmtDateTime(l.submittedAt)) + '</dd>' +
-        (l.lastContactedAt ? '<dt>Last WhatsApp</dt><dd>' + esc(fmtDateTime(l.lastContactedAt)) + '</dd>' : '') +
-        '<dt>Catering</dt><dd>' + esc([l.vegCount ? 'Veg ' + l.vegCount : '', l.nonVegCount ? 'Non-veg ' + l.nonVegCount : ''].filter(Boolean).join(' · ') || '—') + '</dd>' +
+      '<div class="section"><dl class="facts-grid">' +
+        fact('Event', l.eventType) + fact('Event date', l.date ? fmtDay(l.date) : '') +
+        fact('Location', l.location) + fact('Venue', [l.venueType, l.venueNote].filter(Boolean).join(', ')) +
+        fact('Budget', l.budget) + fact('Guests', [l.vegCount ? 'Veg ' + l.vegCount : '', l.nonVegCount ? 'Non-veg ' + l.nonVegCount : ''].filter(Boolean).join(', ')) +
+        fact('For', l.personName) + fact('Received', fmtDateTime(l.submittedAt) + ' (' + ago(l.submittedAt) + ')') +
+        (l.lastContactedAt ? fact('Last WhatsApp', fmtDateTime(l.lastContactedAt)) : '') + fact('Reference', l.quoteCode) +
       '</dl></div>' +
       (svc ? '<div class="section"><h3 class="section-title">Services (' + (l.servicesCount || 0) + ')</h3>' + svc + '</div>' : '') +
       (menus ? '<div class="section"><h3 class="section-title">Veg menus</h3>' + menus + '</div>' : '') +
-      (l.notes ? '<div class="section"><h3 class="section-title">Customer notes</h3><p style="white-space:pre-wrap;font-size:13px;color:var(--dim);margin:0">' + esc(l.notes) + '</p></div>' : '') +
+      (l.notes ? '<div class="section"><h3 class="section-title">Customer notes</h3><p style="white-space:pre-wrap;font-size:14px;color:var(--dim);margin:0">' + esc(l.notes) + '</p></div>' : '') +
+
+      '<div class="section" id="composeSec"><details class="compose"' + ((l.status === 'New' || l.status === 'Incomplete') ? ' open' : '') + '><summary>Write a WhatsApp message</summary><div class="wa-box" style="margin-top:10px">' +
+        '<div class="field"><label for="tplSel">Template</label><select class="select" id="tplSel">' +
+          L.TEMPLATES.map(function (tp) { return '<option value="' + tp.key + '"' + (tp.key === tplKey ? ' selected' : '') + '>' + esc(tp.label) + '</option>'; }).join('') + '</select></div>' +
+        '<div class="field" style="margin-bottom:10px"><label for="waMsg">Message (you can edit)</label><textarea class="textarea" id="waMsg">' + esc(keepMsg) + '</textarea></div>' +
+        '<div class="row-gap"><button class="btn-ui btn-wa btn-solid" id="waSend" type="button"' + (l.phoneE164 ? '' : ' disabled') + '>Open in WhatsApp</button>' +
+        '<button class="btn-ui btn-sm" id="waCopy" type="button">Copy text</button></div>' +
+        '<p class="wa-hint">Press Send in WhatsApp. The lead is logged as contacted.</p>' +
+      '</div></details></div>' +
 
       '<div class="section"><h3 class="section-title">Activity</h3>' +
-        '<div class="field"><label class="sr-only" for="noteIn">Add a note</label><textarea class="textarea" id="noteIn" style="min-height:70px" placeholder="Add an internal note (call summary, price discussed…)"></textarea></div>' +
+        '<div class="field"><label class="sr-only" for="noteIn">Add a note</label><textarea class="textarea" id="noteIn" style="min-height:70px" placeholder="Add an internal note: call summary, price discussed…"></textarea></div>' +
         '<div class="row-gap" style="margin-bottom:16px"><button class="btn-ui btn-sm" id="noteBtn" type="button">Save note</button></div>' +
         (drawerActivity.length ? '<ul class="timeline">' + drawerActivity.map(activityHtml).join('') + '</ul>' : '<p class="cell-sub">No activity yet.</p>') +
       '</div>';
@@ -584,7 +632,7 @@
     renderDrawer();
     await refreshActivity();
     if (drawerId === id) renderDrawer();
-    if (focusWa) { var t = $('waMsg'); if (t) t.focus(); }
+    if (focusWa) { var dd = document.querySelector('#composeSec details'); if (dd) dd.open = true; var t = $('waMsg'); if (t) t.focus(); }
   }
 
   function closeDrawer() {
@@ -700,13 +748,18 @@
     });
     $('basisSeg').addEventListener('click', function (e) {
       var b = e.target.closest('button[data-basis]'); if (!b) return;
-      filters.basis = b.dataset.basis; userToggled = {};
+      filters.basis = b.dataset.basis; filters.range = 'all';
       Array.prototype.forEach.call($('basisSeg').children, function (c) { c.classList.toggle('on', c === b); });
       render();
     });
+    $('dateChips').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-range]'); if (!b) return;
+      filters.range = b.dataset.range; render();
+      if (filters.range === 'custom') $('dFrom').focus();
+    });
+    $('dFrom').addEventListener('change', function (e) { filters.from = e.target.value; render(); });
+    $('dTo').addEventListener('change', function (e) { filters.to = e.target.value; render(); });
     $('channelSel').addEventListener('change', function (e) { filters.channel = e.target.value; render(); });
-    $('yearSel').addEventListener('change', function (e) { filters.year = e.target.value; filters.month = 'all'; render(); });
-    $('monthSel').addEventListener('change', function (e) { filters.month = e.target.value; render(); });
     $('orderBtn').addEventListener('click', function () { filters.order = filters.order === 'desc' ? 'asc' : 'desc'; render(); });
     $('statusSeg').addEventListener('click', function (e) {
       var b = e.target.closest('button[data-status]'); if (!b) return;
@@ -716,14 +769,11 @@
       var b = e.target.closest('button[data-stat]'); if (!b) return;
       filters.status = filters.status === b.dataset.stat ? 'all' : b.dataset.stat; render();
     });
-    $('expandBtn').addEventListener('click', function () {
-      document.querySelectorAll('[data-toggle]').forEach(function (el) { userToggled[el.dataset.toggle] = true; });
-      render();
-    });
-    $('collapseBtn').addEventListener('click', function () {
-      document.querySelectorAll('[data-toggle]').forEach(function (el) { userToggled[el.dataset.toggle] = false; });
-      render();
-    });
+    function resetFilters() {
+      filters.q = ''; filters.status = 'all'; filters.channel = 'all'; filters.range = 'all'; filters.from = ''; filters.to = '';
+      $('q').value = ''; $('dFrom').value = ''; $('dTo').value = ''; render();
+    }
+    $('clearBtn').addEventListener('click', resetFilters);
     $('refreshBtn').addEventListener('click', function () { load(false); });
     $('exportBtn').addEventListener('click', exportCsv);
     $('toolsMenu').addEventListener('click', function (e) {
@@ -733,27 +783,19 @@
     });
 
     $('list').addEventListener('click', function (e) {
-      var t = e.target.closest('[data-toggle]');
-      if (t) {
-        var key = t.dataset.toggle;
-        var wasOpen = t.parentElement.classList.contains('open');
-        userToggled[key] = !wasOpen;
-        render();
-        return;
-      }
-      if (e.target.closest('[data-action="reset"]')) {
-        filters.q = ''; filters.status = 'all'; filters.year = 'all'; filters.month = 'all'; $('q').value = ''; render(); return;
-      }
-      var tr = e.target.closest('tr[data-id]'); if (!tr) return;
-      var act = e.target.closest('[data-action]');
-      if (!act) return;
-      if (act.dataset.action === 'open') openDrawer(tr.dataset.id, false);
-      if (act.dataset.action === 'wa') openDrawer(tr.dataset.id, true);
+      if (e.target.closest('[data-action="reset"]')) { resetFilters(); return; }
+      var row = e.target.closest('.lead[data-id]'); if (!row) return;
+      if (e.target.closest('select, label')) return;
+      if (e.target.closest('[data-action="wa"]')) { openDrawer(row.dataset.id, true); return; }
+      openDrawer(row.dataset.id, false);
+    });
+    $('list').addEventListener('keydown', function (e) {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.lead[data-id]')) { e.preventDefault(); openDrawer(e.target.dataset.id, false); }
     });
     $('list').addEventListener('change', function (e) {
       var sel = e.target.closest('select[data-action="status"]'); if (!sel) return;
-      var tr = sel.closest('tr[data-id]');
-      changeStatus(tr.dataset.id, sel.value, sel);
+      var row = sel.closest('.lead[data-id]');
+      changeStatus(row.dataset.id, sel.value, sel);
     });
 
     $('dClose').addEventListener('click', closeDrawer);
@@ -769,6 +811,7 @@
     });
     $('dBody').addEventListener('click', function (e) {
       if (e.target.id === 'waSend') sendWhatsApp();
+      if (e.target.id === 'waJump') { var d = document.querySelector('#composeSec details'); if (d) { d.open = true; } var m = $('waMsg'); if (m) { m.focus(); m.scrollIntoView({ block: 'center' }); } }
       if (e.target.id === 'waCopy') {
         var txt = $('waMsg').value;
         (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { toast('Message copied.', 'ok'); }, function () { $('waMsg').select(); toast('Press Ctrl+C to copy.', ''); });

@@ -23,8 +23,8 @@ function formatVegMenusText(vegMenus) {
   }).filter(Boolean).join(" | ");
 }
 
-function hasVegCatering(form, vegMenuCount) {
-  return !!(form.vegCount && vegMenuCount > 0);
+function hasVegCatering(form) {
+  return !!form.vegCount;
 }
 
 function hasNonVegCatering(form) {
@@ -244,60 +244,99 @@ const getServicesForEvent = (eventId) => {
   return filtered;
 };
 
-const steps = ["Event", "Details", "Venue", "Services", "Menu", "Review"];
+const steps = ["Event", "Your details", "Venue & budget", "Extras", "Confirm"];
+const STEP_HINTS = ["What are you celebrating?", "So we can reach you", "Where, and roughly how much", "Optional — skip if you prefer a call", "Check and send"];
 
 const labelStyle = {
-  display:"block", fontSize:10.5, fontWeight:700,
-  color:NAVY,
-  letterSpacing:"0.1em", marginBottom:7
+  display:"block", fontSize:14, fontWeight:600,
+  color:"#241419", marginBottom:7
 };
 
-function StepTitle({ icon, title, sub }) {
+const INK = "#241419", MUTED = "#6B5A55", LINE = "#E3D6C0", PAPER = "#FBF8F2", MAROON = "#5B1020", TEMPLE = "#8A5F14";
+
+function StepTitle({ title, sub }) {
   return (
-    <div style={{ marginBottom:18 }}>
-      <div style={{ fontSize:26, marginBottom:3 }}>{icon}</div>
-      <div style={{ fontFamily:"Marcellus,Georgia,serif", fontWeight:400, fontSize:22, color:NAVY, marginBottom:2 }}>{title}</div>
-      <div style={{ fontSize:12, color:"#6B5A55" }}>{sub}</div>
+    <div style={{ marginBottom:20 }}>
+      <h1 style={{ fontFamily:"Marcellus,Georgia,serif", fontWeight:400, fontSize:28, lineHeight:1.15, color:MAROON, margin:"0 0 6px" }}>{title}</h1>
+      {sub && <p style={{ fontSize:15, color:MUTED, margin:0, lineHeight:1.5 }}>{sub}</p>}
     </div>
   );
 }
 
-function Field({ label, value, onChange, placeholder, type="text", error, inputMode, autoComplete }) {
+function Field({ label, value, onChange, placeholder, type="text", error, inputMode, autoComplete, hint }) {
+  const id = "f-" + label.replace(/\W+/g, "-").toLowerCase();
   return (
-    <div style={{ marginBottom:13 }}>
-      <label style={labelStyle}>{label}</label>
-      <input type={type} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
+    <div style={{ marginBottom:16 }}>
+      <label htmlFor={id} style={labelStyle}>{label}</label>
+      <input id={id} type={type} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
         inputMode={inputMode} autoComplete={autoComplete} aria-invalid={error ? "true" : undefined}
-        style={{ width:"100%", border:`1.5px solid ${error ? "#d93025" : "#E3D6C0"}`, borderRadius:8, padding:"10px 12px", fontSize:13, color:NAVY, outline:"none", fontFamily:"inherit", boxSizing:"border-box", background:"#fff" }} />
-      {error && <div role="alert" style={{ color:"#d93025", fontSize:11, marginTop:4 }}>{error}</div>}
+        style={{ width:"100%", border:`1.5px solid ${error ? "#B3261E" : LINE}`, borderRadius:10, padding:"13px 14px", fontSize:16, color:INK, outline:"none", fontFamily:(type === "tel" || type === "date" || inputMode === "numeric") ? "system-ui, sans-serif" : "inherit", boxSizing:"border-box", background:"#fff", minHeight:50 }} />
+      {hint && !error && <div style={{ color:MUTED, fontSize:13, marginTop:5 }}>{hint}</div>}
+      {error && <div role="alert" style={{ color:"#B3261E", fontSize:13, marginTop:5 }}>{error}</div>}
     </div>
   );
 }
+
+// Big tappable choice used for event, venue, budget and food.
+function Tile({ label, sub, selected, onClick, compact }) {
+  return (
+    <button type="button" onClick={onClick} aria-pressed={selected}
+      style={{ background:selected ? MAROON : "#fff", color:selected ? "#fff" : INK, border:`1.5px solid ${selected ? MAROON : LINE}`,
+        borderRadius:12, padding:compact ? "12px 12px" : "16px 14px", minHeight:compact ? 52 : 84, textAlign:"left", cursor:"pointer",
+        fontFamily:"inherit", display:"flex", flexDirection:"column", justifyContent:"center", gap:3, position:"relative",
+        boxShadow:selected ? "0 4px 14px rgba(91,16,32,.18)" : "none" }}>
+      <span style={{ fontSize:compact ? 15 : 16, fontWeight:600, lineHeight:1.3, paddingRight:18 }}>{label}</span>
+      {sub && <span style={{ fontSize:13, color:selected ? "#EBD9C2" : MUTED, lineHeight:1.35 }}>{sub}</span>}
+      {selected && <span aria-hidden="true" style={{ position:"absolute", top:10, right:12, color:GOLD, fontSize:16 }}>✓</span>}
+    </button>
+  );
+}
+const tileGrid = { display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 };
 
 function RadioPill({ label, selected, onClick, small }) {
   return (
-    <button onClick={onClick}
-      style={{ background:selected ? NAVY:"#fff", color:selected ? "#fff":"#241419", border:`1.5px solid ${selected ? GOLD:"#E3D6C0"}`, borderRadius:20, padding:small ? "5px 11px":"8px 14px", fontSize:small ? 11:12, fontWeight:selected ? 700:400, cursor:"pointer", transition:"all 0.15s" }}>
-      {selected && <span style={{ color:GOLD, marginRight:4, fontSize:9 }}>✓</span>}
+    <button type="button" onClick={onClick} aria-pressed={selected}
+      style={{ background:selected ? MAROON:"#fff", color:selected ? "#fff":INK, border:`1.5px solid ${selected ? MAROON:LINE}`, borderRadius:999, padding:small ? "9px 14px":"11px 16px", fontSize:small ? 14:15, fontWeight:selected ? 600:400, cursor:"pointer", fontFamily:"inherit", minHeight:42 }}>
+      {selected && <span style={{ color:GOLD, marginRight:5 }}>✓</span>}
       {label}
     </button>
   );
 }
 
-function ReviewCard({ label, children }) {
+// Collapsible block for the optional extras.
+function Section({ title, summary, open, onToggle, children }) {
   return (
-    <div style={{ border:"1.5px solid #E3D6C0", borderRadius:10, marginBottom:12, overflow:"hidden" }}>
-      <div style={{ background:NAVY, padding:"7px 14px", fontSize:10.5, fontWeight:700, color:GOLD, letterSpacing:"0.1em" }}>{label}</div>
-      <div style={{ padding:"11px 14px", background:"#fff" }}>{children}</div>
+    <div style={{ background:"#fff", border:`1.5px solid ${open ? TEMPLE : LINE}`, borderRadius:12, marginBottom:12, overflow:"hidden" }}>
+      <button type="button" onClick={onToggle} aria-expanded={open}
+        style={{ width:"100%", display:"flex", justifyContent:"space-between", alignItems:"center", gap:10, background:"none", border:0, padding:"16px", cursor:"pointer", fontFamily:"inherit", textAlign:"left" }}>
+        <span>
+          <span style={{ display:"block", fontSize:16, fontWeight:600, color:INK }}>{title}</span>
+          <span style={{ display:"block", fontSize:13, color:MUTED, marginTop:2 }}>{summary}</span>
+        </span>
+        <span aria-hidden="true" style={{ fontSize:22, color:TEMPLE, lineHeight:1 }}>{open ? "−" : "+"}</span>
+      </button>
+      {open && <div style={{ padding:"0 16px 16px" }}>{children}</div>}
+    </div>
+  );
+}
+
+function ReviewCard({ label, onEdit, children }) {
+  return (
+    <div style={{ border:`1.5px solid ${LINE}`, borderRadius:12, marginBottom:12, overflow:"hidden", background:"#fff" }}>
+      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"12px 16px", borderBottom:`1px solid ${LINE}` }}>
+        <span style={{ fontSize:15, fontWeight:600, color:MAROON }}>{label}</span>
+        {onEdit && <button type="button" onClick={onEdit} style={{ background:"none", border:0, color:TEMPLE, fontWeight:600, fontSize:14, cursor:"pointer", fontFamily:"inherit", textDecoration:"underline" }}>Edit</button>}
+      </div>
+      <div style={{ padding:"12px 16px" }}>{children}</div>
     </div>
   );
 }
 
 function ReviewRow({ k, v }) {
   return (
-    <div style={{ display:"flex", justifyContent:"space-between", fontSize:12, marginBottom:5, gap:10 }}>
-      <span style={{ color:"#6B5A55", flexShrink:0 }}>{k}</span>
-      <span style={{ color:NAVY, fontWeight:600, textAlign:"right" }}>{v}</span>
+    <div style={{ display:"flex", justifyContent:"space-between", fontSize:15, padding:"4px 0", gap:14 }}>
+      <span style={{ color:MUTED, flexShrink:0 }}>{k}</span>
+      <span style={{ color:INK, fontWeight:600, textAlign:"right" }}>{v}</span>
     </div>
   );
 }
@@ -314,7 +353,7 @@ function MenuCard({ menu, selected, onToggle }) {
         <div role="button" tabIndex={0} onClick={onToggle}
           onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onToggle(); } }}
           style={{ flex:"1 1 auto", minWidth:0, cursor:"pointer", textAlign:"left" }}>
-          <div style={{ fontSize:13, fontWeight:700, color: selected ? NAVY : "#241419", lineHeight:1.35 }}>
+          <div style={{ fontSize:15, fontWeight:600, color: selected ? NAVY : "#241419", lineHeight:1.35 }}>
             {selected && <span style={{ color:GOLD, marginRight:6 }}>✓</span>}
             {menu.name}
           </div>
@@ -336,6 +375,43 @@ function MenuCard({ menu, selected, onToggle }) {
   );
 }
 
+const PKG_NAME = (() => { try { return new URLSearchParams(location.search).get("package") || ""; } catch (_) { return ""; } })();
+const PKG = (window.MAXX_PACKAGES || {})[PKG_NAME] || null;
+
+function PackageCard() {
+  const [open, setOpen] = useState(true);
+  if (!PKG) return null;
+  return (
+    <div style={{ background:"#fff", border:`1.5px solid ${TEMPLE}`, borderRadius:14, marginBottom:22, overflow:"hidden" }}>
+      <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open}
+        style={{ width:"100%", display:"flex", justifyContent:"space-between", alignItems:"center", gap:10, background:MAROON, color:"#fff", border:0, padding:"14px 16px", cursor:"pointer", fontFamily:"inherit", textAlign:"left" }}>
+        <span>
+          <span style={{ display:"block", fontFamily:"Marcellus,Georgia,serif", fontSize:22 }}>{PKG_NAME} package</span>
+          <span style={{ display:"block", fontSize:14, color:"#EBD9C2" }}>{PKG.price ? "Starting from " + PKG.price + "+" : "Priced after a free consultation"}</span>
+        </span>
+        <span aria-hidden="true" style={{ fontSize:22, color:GOLD }}>{open ? "−" : "+"}</span>
+      </button>
+      {open && (
+        <div style={{ padding:"14px 16px 16px" }}>
+          <div style={{ fontSize:14, fontWeight:600, color:INK, marginBottom:6 }}>What's included ({PKG.items.length})</div>
+          <ul style={{ margin:0, paddingLeft:18, color:INK, fontSize:15, lineHeight:1.7 }}>
+            {PKG.items.map(i => <li key={i}>{i}</li>)}
+          </ul>
+          {PKG.extras && PKG.extras.length > 0 && (
+            <>
+              <div style={{ fontSize:14, fontWeight:600, color:INK, margin:"12px 0 6px" }}>Also available, charged separately</div>
+              <ul style={{ margin:0, paddingLeft:18, color:MUTED, fontSize:14, lineHeight:1.7 }}>
+                {PKG.extras.map(i => <li key={i}>{i}</li>)}
+              </ul>
+            </>
+          )}
+          <p style={{ fontSize:13, color:MUTED, margin:"12px 0 0" }}>Starting price only. The final amount depends on customisation, guest count, location and date. Fill in the steps below to get your exact quote.</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function App() {
   const [step, setStep] = useState(0);
   const [menuTab, setMenuTab] = useState("breakfast");
@@ -344,9 +420,9 @@ function App() {
     name: "", phone: "", personName: "",
     date: "", location: "", budget: "",
     venueType: "", venueNote: "",
-    eventType: "", selected: {},
+    eventType: PKG ? PKG.event : "", selected: {},
     vegMenus: emptyVegMenus(),
-    nonVegCount: "", vegCount: "", notes: "",
+    nonVegCount: "", vegCount: "", notes: PKG ? `Interested in the ${PKG_NAME} package.` : "",
     customBudget: "", quoteCode: "",
   });
   const [submitted, setSubmitted] = useState(false);
@@ -581,49 +657,80 @@ function App() {
     });
   };
 
-  const canNext = () => {
-    if (step === 0) return !!form.eventType;
-    if (step === 1) return form.name.trim().length >= 2 && window.MaxxLeads.isValidPhone(form.phone) && form.date && form.location && form.budget &&
-      (form.budget !== "₹15,00,000+" || form.customBudget.trim());
-    if (step === 2) return !!form.venueType;
-    if (step === 3) return totalSelected > 0;
-    if (step === 4) {
-      if (!hasVeg && !hasNonVeg) return false;
-      if (partialVeg) return false;
-      return true;
-    }
-    return true;
+  const [openSec, setOpenSec] = useState({ services:false, food:false });
+  const [showPerson, setShowPerson] = useState(false);
+  const [food, setFood] = useState(""); // "", "none", "veg", "nonveg", "both"
+  const wantsVeg = food === "veg" || food === "both";
+  const wantsNonVeg = food === "nonveg" || food === "both";
+
+  const chooseFood = (v) => {
+    setFood(v);
+    setForm(f => ({ ...f,
+      vegCount: (v === "veg" || v === "both") ? f.vegCount : "",
+      vegMenus: (v === "veg" || v === "both") ? f.vegMenus : emptyVegMenus(),
+      nonVegCount: (v === "nonveg" || v === "both") ? f.nonVegCount : "" }));
   };
 
-  const progress = (step / (steps.length - 1)) * 100;
+  const detailsOk = form.name.trim().length >= 2 && window.MaxxLeads.isValidPhone(form.phone) && form.date && form.location.trim();
+  const budgetOk = form.budget && (form.budget !== "₹15,00,000+" || form.customBudget.trim());
+  const foodOk = (!wantsVeg || !!form.vegCount) && (!wantsNonVeg || !!form.nonVegCount);
+
+  const canNext = () => {
+    if (step === 0) return !!form.eventType;
+    if (step === 1) return !!detailsOk;
+    if (step === 2) return !!form.venueType && !!budgetOk;
+    if (step === 3) return foodOk;
+    return true;
+  };
+  const missing = () => {
+    if (step === 0) return "Choose your event to continue.";
+    if (step === 1) {
+      if (form.name.trim().length < 2) return "Add your name.";
+      if (!window.MaxxLeads.isValidPhone(form.phone)) return "Add a valid WhatsApp number.";
+      if (!form.date) return "Pick the event date.";
+      if (!form.location.trim()) return "Add the city or location.";
+    }
+    if (step === 2) return !form.venueType ? "Choose a venue type." : "Choose a budget range.";
+    if (step === 3) return "Pick the guest count for the food you chose.";
+    return "";
+  };
+
+  const goNext = () => {
+    if (!canNext()) return;
+    if (step >= 1) saveDraft(step + 2);
+    setStep(s => s + 1);
+    try { window.scrollTo({ top: 0 }); } catch (_) {}
+  };
+  const goTo = (s) => { setStep(s); try { window.scrollTo({ top: 0 }); } catch (_) {} };
+
+  const progress = ((step + 1) / steps.length) * 100;
+  const eventLabel = EVENT_TYPES.find(e => e.id===form.eventType)?.label || "—";
+  const venueLabel = VENUE_TYPES.find(v => v.id===form.venueType)?.label || "—";
+  const prettyDate = form.date ? new Date(form.date + "T00:00:00").toLocaleDateString("en-IN", { day:"numeric", month:"short", year:"numeric" }) : "—";
 
   if (submitted) {
     return (
-      <div style={{ minHeight:"100vh", background:"#F4ECDD", display:"flex", alignItems:"center", justifyContent:"center", padding:20 }}>
-        <div style={{ background:"#fff", borderRadius:16, padding:36, textAlign:"center", maxWidth:380, width:"100%", boxShadow:"0 8px 40px rgba(13,27,75,0.12)" }}>
-          <div style={{ fontSize:52, marginBottom:10 }}>🎉</div>
-          <div style={{ fontFamily:"Marcellus,Georgia,serif", fontWeight:400, fontSize:26, color:NAVY, marginBottom:8 }}>Request Confirmed!</div>
-          <p style={{ color:"#6B5A55", fontSize:13, lineHeight:1.8, marginBottom:16 }}>
-            Your request is confirmed with MAXX Events. If WhatsApp did not open, tap the button below and press <strong>Send</strong> to share the details with us too. We'll reply with your personalised package price soon!
+      <div style={{ minHeight:"100vh", background:PAPER, display:"flex", alignItems:"center", justifyContent:"center", padding:20 }}>
+        <div style={{ background:"#fff", border:`1px solid ${LINE}`, borderRadius:16, padding:"32px 24px", textAlign:"center", maxWidth:420, width:"100%" }}>
+          <div style={{ width:64, height:64, borderRadius:"50%", background:"#E7F3EC", color:"#0F7B45", display:"grid", placeItems:"center", fontSize:30, margin:"0 auto 14px" }}>✓</div>
+          <h1 style={{ fontFamily:"Marcellus,Georgia,serif", fontWeight:400, fontSize:28, color:MAROON, margin:"0 0 8px" }}>Request sent</h1>
+          <p style={{ color:MUTED, fontSize:15, lineHeight:1.6, margin:"0 0 18px" }}>
+            Thank you, {form.name.split(" ")[0]}. We have your request and will reply on WhatsApp within 2 hours with your package price.
           </p>
+          <div style={{ border:`1.5px dashed ${TEMPLE}`, borderRadius:12, padding:"14px 16px", marginBottom:16 }}>
+            <div style={{ fontSize:13, color:MUTED }}>Your reference</div>
+            <div style={{ fontSize:24, fontWeight:700, color:MAROON, letterSpacing:"0.06em" }}>{form.quoteCode}</div>
+          </div>
           {waUrl && (
             <a href={waUrl} target="_blank" rel="noopener noreferrer"
-              style={{ display:"block", background:"#0F7B45", color:"#fff", textDecoration:"none", borderRadius:10, padding:"12px 16px", fontWeight:800, fontSize:14, marginBottom:16 }}>
-              Open WhatsApp
+              style={{ display:"block", background:"#0F7B45", color:"#fff", textDecoration:"none", borderRadius:12, padding:"14px 16px", fontWeight:700, fontSize:16, marginBottom:10 }}>
+              Also send it on WhatsApp
             </a>
           )}
-          <div style={{ background:"#fffbf0", border:`1.5px solid ${GOLD}`, borderRadius:10, padding:"12px 16px", marginBottom:16 }}>
-            <div style={{ fontSize:11, color:GOLD, fontWeight:700, letterSpacing:"0.12em", marginBottom:4 }}>Your Quote Reference</div>
-            <div style={{ fontSize:20, fontWeight:800, color:NAVY, letterSpacing:"0.08em" }}>{form.quoteCode}</div>
-            <div style={{ fontSize:11, color:"#6B5A55", marginTop:3 }}>Share this code when contacting us</div>
-          </div>
-          <div style={{ background:"#F4ECDD", borderRadius:10, padding:"12px 16px", marginBottom:20 }}>
-            <div style={{ fontSize:11, color:GOLD, fontWeight:700, letterSpacing:"0.12em", marginBottom:3 }}>Direct Contact</div>
-            <div style={{ fontSize:15, fontWeight:700, color:NAVY }}>📱 +91 87786 67396</div>
-          </div>
-          <button onClick={() => { setSubmitted(false); setSaveError(""); setWaUrl(""); setStep(0); setMenuTab("breakfast"); setCateringTab("veg"); setForm({ name:"",phone:"",personName:"",date:"",location:"",budget:"",venueType:"",venueNote:"",eventType:"",selected:{},vegMenus:emptyVegMenus(),nonVegCount:"",vegCount:"",notes:"",customBudget:"",quoteCode:"" }); }}
-            style={{ background:NAVY, color:"#fff", border:"none", borderRadius:8, padding:"11px 28px", fontSize:14, fontWeight:600, cursor:"pointer" }}>
-            New Enquiry
+          <p style={{ fontSize:13, color:MUTED, margin:"0 0 18px" }}>Questions? Call <a href="tel:+918778667396" style={{ color:MAROON }}>+91 87786 67396</a></p>
+          <button onClick={() => { setSubmitted(false); setSaveError(""); setWaUrl(""); setStep(0); setFood(""); setMenuTab("breakfast"); setForm({ name:"",phone:"",personName:"",date:"",location:"",budget:"",venueType:"",venueNote:"",eventType:"",selected:{},vegMenus:emptyVegMenus(),nonVegCount:"",vegCount:"",notes:"",customBudget:"",quoteCode:"" }); }}
+            style={{ background:"none", color:MAROON, border:`1.5px solid ${MAROON}`, borderRadius:12, padding:"12px 24px", fontSize:15, fontWeight:600, cursor:"pointer", fontFamily:"inherit" }}>
+            Start a new enquiry
           </button>
         </div>
       </div>
@@ -631,351 +738,209 @@ function App() {
   }
 
   return (
-    <div style={{ minHeight:"100vh", background:"#F4ECDD", fontFamily:"'Mukta Malar',system-ui,sans-serif" }}>
+    <div style={{ minHeight:"100vh", background:PAPER, fontFamily:"'Mukta Malar',system-ui,sans-serif", paddingBottom:110 }}>
 
       {/* PROGRESS */}
-      <div style={{ background:NAVY2, padding:"10px 16px 0" }}>
-        <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6 }}>
-          {steps.map((s, i) => (
-            <div key={s} style={{ display:"flex", flexDirection:"column", alignItems:"center", flex:1 }}>
-              <div style={{
-                width:24, height:24, borderRadius:"50%",
-                background: i < step ? GOLD : i === step ? "#fff" : "rgba(255,255,255,0.1)",
-                color: i < step ? NAVY : i === step ? NAVY : "#6B5A55",
-                display:"flex", alignItems:"center", justifyContent:"center",
-                fontSize:11, fontWeight:800, marginBottom:3,
-                border: i === step ? `2px solid ${GOLD}` : "2px solid transparent",
-              }}>
-                {i < step ? "✓" : i + 1}
-              </div>
-              <div style={{ fontSize:11, color: i <= step ? GOLD : "#EBD9C2", fontWeight: i === step ? 700 : 400, textAlign:"center" }}>{s}</div>
-            </div>
-          ))}
-        </div>
-        <div style={{ height:3, background:"rgba(255,255,255,0.08)", borderRadius:2 }}>
-          <div style={{ height:"100%", background:GOLD, borderRadius:2, width:`${progress}%`, transition:"width 0.4s" }} />
+      <div style={{ position:"sticky", top:0, zIndex:20, background:PAPER, borderBottom:`1px solid ${LINE}`, padding:"12px 18px 10px" }}>
+        <div style={{ maxWidth:560, margin:"0 auto" }}>
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"baseline", fontSize:14, marginBottom:8 }}>
+            <span style={{ color:MAROON, fontWeight:600 }}>{steps[step]}</span>
+            <span style={{ color:MUTED }}>Step {step + 1} of {steps.length}</span>
+          </div>
+          <div role="progressbar" aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={step + 1} aria-label="Booking progress"
+            style={{ height:6, background:"#EDE2CF", borderRadius:99 }}>
+            <div style={{ height:"100%", background:MAROON, borderRadius:99, width:`${progress}%`, transition:"width .35s" }} />
+          </div>
         </div>
       </div>
 
-      <div style={{ padding:18, maxWidth:520, margin:"0 auto" }}>
+      <div style={{ padding:"22px 18px", maxWidth:560, margin:"0 auto" }}>
 
-        {/* STEP 0 — EVENT TYPE */}
         {step === 0 && (
           <div>
-            <StepTitle icon="🎊" title="Event Type" sub="Select your event first — we'll tailor everything for you" />
-            <div style={{ display:"flex", flexDirection:"column", gap:9 }}>
+            <PackageCard />
+            <StepTitle title="What are you celebrating?" sub={PKG ? "We have picked this for you. Change it if needed, then continue." : "Pick one. We will show only what fits your event."} />
+            <div style={tileGrid}>
               {EVENT_TYPES.map(e => (
-                <button key={e.id} onClick={() => setEventType(e.id)}
-                  style={{ background:form.eventType===e.id ? NAVY:"#fff", color:form.eventType===e.id ? "#fff":NAVY, border:`2px solid ${form.eventType===e.id ? GOLD:"#E3D6C0"}`, borderRadius:10, padding:"12px 16px", fontSize:13, fontWeight:600, cursor:"pointer", textAlign:"left", display:"flex", alignItems:"center", justifyContent:"space-between", transition:"all 0.2s" }}>
-                  <div>
-                    <div>{e.label}</div>
-                    <div style={{ fontSize:11, color:form.eventType===e.id ? "#EBD9C2":"#6B5A55", marginTop:2, fontWeight:400 }}>{e.sub}</div>
-                  </div>
-                  {form.eventType===e.id && <span style={{ color:GOLD, fontSize:18 }}>✓</span>}
-                </button>
+                <Tile key={e.id} label={e.label} sub={e.sub} selected={form.eventType===e.id}
+                  onClick={() => { setEventType(e.id); setTimeout(() => goTo(1), 220); }} />
               ))}
             </div>
           </div>
         )}
 
-        {/* STEP 1 — DETAILS (budget dynamic based on event type) */}
         {step === 1 && (
           <div>
-            <StepTitle icon="📋" title="Your Details" sub="Fill in your basic info to get started" />
-            <Field label="Your Name *" value={form.name} onChange={v => set("name",v)} placeholder="Full name" />
-            <Field label="WhatsApp Number *" value={form.phone} onChange={v => set("phone",v)} placeholder="+91 98765 43210" type="tel" inputMode="tel" autoComplete="tel" error={form.phone.trim() && !window.MaxxLeads.isValidPhone(form.phone) ? "Enter a valid 10-digit mobile number (or with country code)." : ""} />
-            <Field label="Bride / Groom / Girl's Name" value={form.personName} onChange={v => set("personName",v)} placeholder="Name of the person being celebrated" />
-            <Field label="Event Date *" value={form.date} onChange={v => set("date",v)} type="date" />
-            <Field label="Event City / Location *" value={form.location} onChange={v => set("location",v)} placeholder="e.g. Chengalpet, Chennai" />
-            <p style={{ fontSize:11, color:"#6B5A55", lineHeight:1.6, margin:"2px 0 10px" }}>By continuing, you agree that MAXX Events may contact you on this number about your enquiry.</p>
-            <div style={{ marginBottom:6 }}>
-              <label style={labelStyle}>Budget Range *</label>
-              {form.eventType === "haldi" && (
-                <div style={{ background:"#fff8e6", border:`1px solid ${GOLD}`, borderRadius:8, padding:"8px 12px", marginBottom:10, fontSize:11, color:"#7a5c00" }}>
-                  🌿 Haldi packages start from <strong>₹50,000</strong> — up to ₹15L shown below
-                </div>
-              )}
-              <div style={{ display:"flex", flexDirection:"column", gap:7 }}>
-                {budgetRanges.map(b => (
-                  <RadioPill key={b} label={b} selected={form.budget===b} onClick={() => { set("budget",b); if (b !== "₹15,00,000+") set("customBudget",""); }} />
-                ))}
-              </div>
-              {form.budget === "₹15,00,000+" && (
-                <div style={{ marginTop:10 }}>
-                  <label style={labelStyle}>Enter Your Budget Amount *</label>
-                  <div style={{ display:"flex", alignItems:"center", gap:8 }}>
-                    <span style={{ fontSize:14, fontWeight:700, color:NAVY }}>₹</span>
-                    <input
-                      type="text"
-                      value={form.customBudget}
-                      onChange={e => set("customBudget", e.target.value)}
-                      placeholder="e.g. 18,00,000"
-                      style={{ flex:1, border:"1.5px solid #A8761F", borderRadius:8, padding:"10px 12px", fontSize:13, color:NAVY, outline:"none", fontFamily:"inherit", background:"#fffdf5" }}
-                    />
-                  </div>
-                  <div style={{ fontSize:11, color:"#6B5A55", marginTop:4 }}>We'll plan a custom package matching your vision</div>
-                </div>
-              )}
-            </div>
+            <StepTitle title="Your details" sub="We use these only to send your quote on WhatsApp." />
+            <Field label="Your name" value={form.name} onChange={v => set("name",v)} placeholder="Full name" autoComplete="name" />
+            <Field label="WhatsApp number" value={form.phone} onChange={v => set("phone",v)} placeholder="+91 98765 43210" type="tel" inputMode="tel" autoComplete="tel"
+              error={form.phone.trim() && !window.MaxxLeads.isValidPhone(form.phone) ? "Enter a 10-digit mobile number, or include the country code." : ""} />
+            <Field label="Event date" value={form.date} onChange={v => set("date",v)} type="date" />
+            <Field label="City or location" value={form.location} onChange={v => set("location",v)} placeholder="e.g. Chengalpet, Chennai" autoComplete="address-level2" />
+            {!showPerson && !form.personName ? (
+              <button type="button" onClick={() => setShowPerson(true)}
+                style={{ background:"none", border:0, color:TEMPLE, fontWeight:600, fontSize:15, padding:"4px 0 14px", cursor:"pointer", fontFamily:"inherit", textDecoration:"underline" }}>
+                + Add the name of the person being celebrated
+              </button>
+            ) : (
+              <Field label="Name of the person being celebrated (optional)" value={form.personName} onChange={v => set("personName",v)} placeholder="Bride, groom, birthday child…" />
+            )}
+            <p style={{ fontSize:13, color:MUTED, lineHeight:1.6, margin:"4px 0 0" }}>By continuing, you agree that MAXX Events may contact you on this number about your enquiry.</p>
           </div>
         )}
 
-        {/* STEP 2 — VENUE */}
         {step === 2 && (
           <div>
-            <StepTitle icon="🏛️" title="Venue Type" sub="Where will the event be held?" />
-            <div style={{ display:"flex", flexDirection:"column", gap:9 }}>
-              {VENUE_TYPES.map(v => (
-                <button key={v.id} onClick={() => set("venueType",v.id)}
-                  style={{ background:form.venueType===v.id ? NAVY:"#fff", color:form.venueType===v.id ? "#fff":NAVY, border:`2px solid ${form.venueType===v.id ? GOLD:"#E3D6C0"}`, borderRadius:10, padding:"12px 16px", fontSize:13, fontWeight:600, cursor:"pointer", textAlign:"left", display:"flex", alignItems:"center", justifyContent:"space-between", transition:"all 0.2s" }}>
-                  <div>
-                    <div>{v.label}</div>
-                    <div style={{ fontSize:11, color:form.venueType===v.id ? "#EBD9C2":"#6B5A55", marginTop:2, fontWeight:400 }}>{v.sub}</div>
-                  </div>
-                  {form.venueType===v.id && <span style={{ color:GOLD, fontSize:18 }}>✓</span>}
-                </button>
+            <StepTitle title="Venue and budget" sub="A rough idea is enough. Your quote is itemised later." />
+            <label style={labelStyle}>Where will it be held?</label>
+            <div style={{ ...tileGrid, marginBottom:12 }}>
+              {VENUE_TYPES.map(v => <Tile key={v.id} compact label={v.label} selected={form.venueType===v.id} onClick={() => set("venueType", v.id)} />)}
+            </div>
+            <Field label="Venue name (optional)" value={form.venueNote} onChange={v => set("venueNote",v)} placeholder="e.g. Sri Murugan Kalyana Mandapam" />
+            <label style={{ ...labelStyle, marginTop:6 }}>Budget</label>
+            {form.eventType === "haldi" && (
+              <p style={{ fontSize:14, color:TEMPLE, margin:"0 0 10px" }}>Haldi packages start from ₹50,000.</p>
+            )}
+            <div style={tileGrid}>
+              {budgetRanges.map(b => (
+                <Tile key={b} compact label={b} selected={form.budget===b} onClick={() => { set("budget",b); if (b !== "₹15,00,000+") set("customBudget",""); }} />
               ))}
             </div>
-            <div style={{ marginTop:14 }}>
-              <label style={labelStyle}>Venue Name (optional)</label>
-              <input value={form.venueNote} onChange={e => set("venueNote",e.target.value)}
-                placeholder="e.g. Sri Murugan Kalyana Mandapam"
-                style={{ width:"100%", border:"1.5px solid #E3D6C0", borderRadius:8, padding:"10px 12px", fontSize:13, color:NAVY, outline:"none", fontFamily:"inherit", boxSizing:"border-box", background:"#fff" }} />
-            </div>
+            {form.budget === "₹15,00,000+" && (
+              <div style={{ marginTop:14 }}>
+                <Field label="Your budget in rupees" value={form.customBudget} onChange={v => set("customBudget", v)} placeholder="e.g. 18,00,000" inputMode="numeric" hint="We will plan a custom package around it." />
+              </div>
+            )}
           </div>
         )}
 
-        {/* STEP 3 — SERVICES */}
         {step === 3 && (
           <div>
-            <StepTitle icon="✅" title="Select Services" sub="Only services for your event are shown — tap to select" />
-            <div style={{ background:NAVY, borderRadius:8, padding:"7px 14px", marginBottom:14, display:"flex", alignItems:"center", gap:8 }}>
-              <span style={{ fontSize:12, color:GOLD, fontWeight:700 }}>
-                {EVENT_TYPES.find(e => e.id===form.eventType)?.label}
-              </span>
-              <span style={{ fontSize:11, color:"#EBD9C2" }}>— showing relevant services only</span>
-            </div>
-            {totalSelected > 0 && (
-              <div style={{ background:"#e8f4e8", border:"1px solid #b8ddb8", borderRadius:8, padding:"8px 14px", marginBottom:14, fontSize:12, color:"#2e7d32", fontWeight:600 }}>
-                ✅ {totalSelected} service{totalSelected>1?"s":""} selected
-              </div>
-            )}
-            {Object.entries(filteredServices).map(([cat, items]) => (
-              <div key={cat} style={{ marginBottom:18 }}>
-                <div style={{ fontSize:13, fontWeight:800, color:NAVY, paddingBottom:5, borderBottom:`2px solid ${GOLD}`, display:"inline-block", marginBottom:8 }}>
-                  {cat}
-                </div>
-                <div style={{ display:"flex", flexWrap:"wrap", gap:7, marginTop:4 }}>
-                  {items.map(item => {
-                    const sel = isSelected(cat, item);
-                    return (
-                      <button key={item} onClick={() => toggleService(cat, item)}
-                        style={{ background:sel ? NAVY:"#fff", color:sel ? "#fff":"#241419", border:`1.5px solid ${sel ? GOLD:"#E3D6C0"}`, borderRadius:20, padding:"6px 12px", fontSize:11, fontWeight:sel ? 600:400, cursor:"pointer", transition:"all 0.15s", display:"flex", alignItems:"center", gap:5 }}>
-                        {sel && <span style={{ color:GOLD, fontSize:9 }}>✓</span>}
-                        {item}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+            <StepTitle title="Anything else?" sub="All optional. Skip this and we will suggest the right services on WhatsApp." />
 
-        {/* STEP 4 — CATERING & MENU */}
-        {step === 4 && (
-          <div>
-            <StepTitle icon="🍽️" title="Catering & Menu" sub="Switch between Veg and Non-Veg tabs — both selections are kept." />
-
-            <div style={{ background:"#fff8e6", border:`1px solid ${GOLD}`, borderRadius:8, padding:"8px 12px", marginBottom:14, fontSize:11, color:"#7a5c00", lineHeight:1.6 }}>
-              Minimum order <strong>300 plates</strong> · Fully customizable · You can pick both veg and non-veg
-            </div>
-
-            <label style={labelStyle}>Catering Type *</label>
-            <div style={{ display:"flex", gap:6, marginBottom:14 }}>
-              <button type="button" onClick={() => setCateringTab("veg")}
-                style={{ flex:1, background:cateringTab==="veg" ? NAVY:"#fff", color:cateringTab==="veg" ? "#fff":NAVY, border:`2px solid ${cateringTab==="veg" ? GOLD : hasVeg ? GOLD : "#E3D6C0"}`, borderRadius:10, padding:"12px 10px", fontSize:12, fontWeight:600, cursor:"pointer", fontFamily:"inherit" }}>
-                🥦 Veg {hasVeg && <span style={{ color:cateringTab==="veg" ? GOLD : "#2e7d32", marginLeft:4 }}>✓</span>}
-              </button>
-              <button type="button" onClick={() => setCateringTab("nonveg")}
-                style={{ flex:1, background:cateringTab==="nonveg" ? NAVY:"#fff", color:cateringTab==="nonveg" ? "#fff":NAVY, border:`2px solid ${cateringTab==="nonveg" ? GOLD : hasNonVeg ? GOLD : "#E3D6C0"}`, borderRadius:10, padding:"12px 10px", fontSize:12, fontWeight:600, cursor:"pointer", fontFamily:"inherit" }}>
-                🍖 Non-Veg {hasNonVeg && <span style={{ color:cateringTab==="nonveg" ? GOLD : "#2e7d32", marginLeft:4 }}>✓</span>}
-              </button>
-            </div>
-
-            {cateringTab === "veg" && hasNonVeg && (
-              <div style={{ background:"#F4ECDD", border:"1px solid #E3D6C0", borderRadius:8, padding:"8px 12px", marginBottom:12, fontSize:11, color:"#6B5A55" }}>
-                🍖 Non-veg saved: <strong>{form.nonVegCount}</strong> guests — switch to Non-Veg tab to edit
-              </div>
-            )}
-
-            {cateringTab === "nonveg" && hasVeg && (
-              <div style={{ background:"#e8f4e8", border:"1px solid #b8ddb8", borderRadius:8, padding:"8px 12px", marginBottom:12, fontSize:11, color:"#2e7d32" }}>
-                🥦 Veg saved: <strong>{form.vegCount}</strong> guests · {vegMenuCount} menu combo{vegMenuCount > 1 ? "s" : ""} — switch to Veg tab to edit
-              </div>
-            )}
-
-            {cateringTab === "veg" && (
-              <div style={{ marginBottom:20 }}>
-                <label style={labelStyle}>🥦 Veg Guest Count *</label>
-                <div style={{ display:"flex", flexWrap:"wrap", gap:7, marginBottom:14 }}>
-                  {FOOD_COUNTS.map(c => <RadioPill key={c} label={c} selected={form.vegCount===c} onClick={() => set("vegCount",c)} small />)}
-                </div>
-
-                <label style={labelStyle}>Select Veg Menu Combos *</label>
-                <div style={{ display:"flex", gap:6, marginBottom:12, flexWrap:"wrap" }}>
-                  {MENU_CATEGORIES.map(cat => (
-                    <button key={cat.id} type="button" onClick={() => setMenuTab(cat.id)}
-                      style={{ background:menuTab===cat.id ? NAVY:"#fff", color:menuTab===cat.id ? "#fff":NAVY, border:`1.5px solid ${menuTab===cat.id ? GOLD:"#E3D6C0"}`, borderRadius:20, padding:"7px 14px", fontSize:11, fontWeight:menuTab===cat.id ? 700:500, cursor:"pointer", fontFamily:"inherit" }}>
-                      {cat.icon} {cat.label}
-                      {(form.vegMenus[cat.id] || []).length > 0 && (
-                        <span style={{ marginLeft:5, color:menuTab===cat.id ? GOLD : NAVY }}>({(form.vegMenus[cat.id] || []).length})</span>
-                      )}
-                    </button>
-                  ))}
-                </div>
-
-                {vegMenuCount > 0 && (
-                  <div style={{ background:"#e8f4e8", border:"1px solid #b8ddb8", borderRadius:8, padding:"8px 12px", marginBottom:12, fontSize:11, color:"#2e7d32", fontWeight:600 }}>
-                    ✅ {vegMenuCount} veg menu combo{vegMenuCount > 1 ? "s" : ""} selected
+            <Section title="Services" open={openSec.services} onToggle={() => setOpenSec(o => ({ ...o, services: !o.services }))}
+              summary={totalSelected ? `${totalSelected} selected` : "Decoration, photography, entries and more"}>
+              {Object.entries(filteredServices).map(([cat, items]) => (
+                <div key={cat} style={{ marginBottom:14 }}>
+                  <div style={{ fontSize:14, fontWeight:600, color:MAROON, marginBottom:8 }}>{cat}</div>
+                  <div style={{ display:"flex", flexWrap:"wrap", gap:8 }}>
+                    {items.map(item => <RadioPill key={item} small label={item} selected={isSelected(cat, item)} onClick={() => toggleService(cat, item)} />)}
                   </div>
-                )}
-
-                <div style={{ display:"flex", flexDirection:"column", gap:8, maxHeight:340, overflowY:"auto", paddingRight:4 }}>
-                  {((window.VEG_MENUS || VEG_MENUS)[menuTab] || []).length === 0 ? (
-                    <div style={{ background:"#fff8e6", border:`1px solid ${GOLD}`, borderRadius:8, padding:"12px 14px", fontSize:12, color:"#7a5c00", lineHeight:1.6 }}>
-                      Menu list could not load. Please refresh the page — if this persists, contact MAXX on WhatsApp.
-                    </div>
-                  ) : (
-                    ((window.VEG_MENUS || VEG_MENUS)[menuTab] || []).map(menu => (
-                      <MenuCard key={menu.name} menu={menu}
-                        selected={(form.vegMenus[menuTab] || []).includes(menu.name)}
-                        onToggle={() => toggleVegMenu(menuTab, menu.name)} />
-                    ))
-                  )}
-                </div>
-              </div>
-            )}
-
-            {cateringTab === "nonveg" && (
-              <div style={{ marginBottom:20 }}>
-                <label style={labelStyle}>🍖 Non-Veg Guest Count *</label>
-                <div style={{ display:"flex", flexWrap:"wrap", gap:7, marginBottom:10 }}>
-                  {FOOD_COUNTS.map(c => <RadioPill key={"nv"+c} label={c} selected={form.nonVegCount===c} onClick={() => set("nonVegCount",c)} small />)}
-                </div>
-                <div style={{ background:"#F4ECDD", border:"1px solid #E3D6C0", borderRadius:8, padding:"10px 12px", fontSize:11, color:"#6B5A55", lineHeight:1.6 }}>
-                  Non-veg menu combos will be shared by the MAXX team on WhatsApp after your enquiry.
-                </div>
-              </div>
-            )}
-
-            {partialVeg && (
-              <div style={{ background:"#fff3e0", border:"1px solid #ffcc80", borderRadius:8, padding:"8px 12px", marginBottom:12, fontSize:11, color:"#e65100" }}>
-                Complete veg guest count and at least one menu combo, or clear veg selections to continue with non-veg only
-              </div>
-            )}
-
-            {!hasVeg && !hasNonVeg && (
-              <div style={{ fontSize:12, color:"#6B5A55", textAlign:"center", padding:"8px 0 12px" }}>
-                Fill in at least one tab — veg, non-veg, or both
-              </div>
-            )}
-
-            <div style={{ marginBottom:6, marginTop:8 }}>
-              <label style={labelStyle}>Special Requirements / Notes</label>
-              <textarea value={form.notes} onChange={e => set("notes",e.target.value)}
-                placeholder="e.g. Jain food, no onion garlic, specific meal timing..."
-                style={{ width:"100%", border:"1.5px solid #E3D6C0", borderRadius:8, padding:"10px 12px", fontSize:13, color:NAVY, minHeight:70, resize:"vertical", outline:"none", fontFamily:"inherit", boxSizing:"border-box" }} />
-            </div>
-          </div>
-        )}
-
-        {/* STEP 5 — REVIEW */}
-        {step === 5 && (
-          <div>
-            <StepTitle icon="📤" title="Review & Send" sub="Check everything and send your quote request" />
-            <ReviewCard label="👤 Client Details">
-              <ReviewRow k="Name" v={form.name} />
-              <ReviewRow k="WhatsApp" v={form.phone} />
-              {form.personName && <ReviewRow k="Person's Name" v={form.personName} />}
-              <ReviewRow k="Event Date" v={form.date} />
-              <ReviewRow k="Location" v={form.location} />
-              <ReviewRow k="Budget" v={budgetDisplay} />
-            </ReviewCard>
-            <ReviewCard label="🏛️ Venue & Event">
-              <ReviewRow k="Event Type" v={EVENT_TYPES.find(e => e.id===form.eventType)?.label || "—"} />
-              <ReviewRow k="Venue Type" v={VENUE_TYPES.find(v => v.id===form.venueType)?.label || "—"} />
-              {form.venueNote && <ReviewRow k="Venue Name" v={form.venueNote} />}
-            </ReviewCard>
-            <ReviewCard label={`✅ Services Selected (${totalSelected})`}>
-              {Object.entries(form.selected).filter(([,items]) => items.length>0).map(([cat, items]) => (
-                <div key={cat} style={{ marginBottom:9 }}>
-                  <div style={{ fontSize:11, fontWeight:700, color:NAVY, marginBottom:3 }}>{cat}</div>
-                  {items.map(i => <div key={i} style={{ fontSize:11, color:"#6B5A55", paddingLeft:10, lineHeight:1.75 }}>• {i}</div>)}
                 </div>
               ))}
+            </Section>
+
+            <Section title="Food and catering" open={openSec.food} onToggle={() => setOpenSec(o => ({ ...o, food: !o.food }))}
+              summary={food === "veg" ? `Veg${form.vegCount ? ", " + form.vegCount + " guests" : ""}` : food === "nonveg" ? `Non-veg${form.nonVegCount ? ", " + form.nonVegCount + " guests" : ""}` : food === "both" ? "Veg and non-veg" : food === "none" ? "Not needed" : "Do you need catering?"}>
+              <div style={{ ...tileGrid, marginBottom:14 }}>
+                {[["none","Not needed"],["veg","Veg"],["nonveg","Non-Veg"],["both","Both"]].map(([id,l]) =>
+                  <Tile key={id} compact label={l} selected={food===id} onClick={() => chooseFood(id)} />)}
+              </div>
+              {wantsVeg && (
+                <div style={{ marginBottom:14 }}>
+                  <label style={labelStyle}>Veg guests</label>
+                  <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginBottom:12 }}>
+                    {FOOD_COUNTS.map(c => <RadioPill key={"v"+c} small label={c} selected={form.vegCount===c} onClick={() => set("vegCount",c)} />)}
+                  </div>
+                  <label style={labelStyle}>Veg menus (optional)</label>
+                  <div style={{ display:"flex", gap:8, marginBottom:10, flexWrap:"wrap" }}>
+                    {MENU_CATEGORIES.map(cat => (
+                      <RadioPill key={cat.id} small selected={menuTab===cat.id} onClick={() => setMenuTab(cat.id)}
+                        label={`${cat.label}${(form.vegMenus[cat.id] || []).length ? " (" + form.vegMenus[cat.id].length + ")" : ""}`} />
+                    ))}
+                  </div>
+                  <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
+                    {((window.VEG_MENUS || VEG_MENUS)[menuTab] || []).map(menu => (
+                      <MenuCard key={menu.name} menu={menu} selected={(form.vegMenus[menuTab] || []).includes(menu.name)} onToggle={() => toggleVegMenu(menuTab, menu.name)} />
+                    ))}
+                  </div>
+                </div>
+              )}
+              {wantsNonVeg && (
+                <div style={{ marginBottom:6 }}>
+                  <label style={labelStyle}>Non-veg guests</label>
+                  <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginBottom:8 }}>
+                    {FOOD_COUNTS.map(c => <RadioPill key={"nv"+c} small label={c} selected={form.nonVegCount===c} onClick={() => set("nonVegCount",c)} />)}
+                  </div>
+                  <p style={{ fontSize:13, color:MUTED, margin:0 }}>We share non-veg menu options on WhatsApp.</p>
+                </div>
+              )}
+              {food && food !== "none" && <p style={{ fontSize:13, color:MUTED, margin:"10px 0 0" }}>Catering from ₹150 veg and ₹200 non-veg per plate. Minimum 300 plates.</p>}
+            </Section>
+
+            <label htmlFor="f-notes" style={{ ...labelStyle, marginTop:8 }}>Anything we should know? (optional)</label>
+            <textarea id="f-notes" value={form.notes} onChange={e => set("notes",e.target.value)}
+              placeholder="Theme ideas, timings, Jain food, special requests…"
+              style={{ width:"100%", border:`1.5px solid ${LINE}`, borderRadius:10, padding:"12px 14px", fontSize:16, color:INK, minHeight:96, resize:"vertical", outline:"none", fontFamily:"inherit", boxSizing:"border-box", background:"#fff" }} />
+          </div>
+        )}
+
+        {step === 4 && (
+          <div>
+            <StepTitle title="Check and send" sub="Tap Edit to change anything." />
+            <ReviewCard label="Event" onEdit={() => goTo(0)}>
+              <ReviewRow k="Celebration" v={eventLabel} />
+              {PKG && <ReviewRow k="Package" v={PKG_NAME} />}
+              {form.personName && <ReviewRow k="For" v={form.personName} />}
             </ReviewCard>
-            <ReviewCard label="🍽️ Catering & Menus">
-              {!hasVeg && !hasNonVeg && <ReviewRow k="Selection" v="—" />}
-              {hasVeg && (
-                <>
-                  <ReviewRow k="Veg Guests" v={form.vegCount || "—"} />
-                  {MENU_CATEGORIES.map(cat => {
-                    const sel = (form.vegMenus || {})[cat.id] || [];
-                    if (!sel.length) return null;
-                    return <ReviewRow key={cat.id} k={`${cat.icon} ${cat.label}`} v={sel.join(", ")} />;
-                  })}
-                </>
-              )}
-              {hasNonVeg && (
-                <>
-                  <ReviewRow k="Non-Veg Guests" v={form.nonVegCount || "—"} />
-                  <ReviewRow k="Non-Veg Menu" v="To be confirmed by MAXX" />
-                </>
-              )}
+            <ReviewCard label="Your details" onEdit={() => goTo(1)}>
+              <ReviewRow k="Name" v={form.name} />
+              <ReviewRow k="WhatsApp" v={form.phone} />
+              <ReviewRow k="Date" v={prettyDate} />
+              <ReviewRow k="Location" v={form.location} />
+            </ReviewCard>
+            <ReviewCard label="Venue and budget" onEdit={() => goTo(2)}>
+              <ReviewRow k="Venue" v={venueLabel} />
+              {form.venueNote && <ReviewRow k="Venue name" v={form.venueNote} />}
+              <ReviewRow k="Budget" v={budgetDisplay} />
+            </ReviewCard>
+            <ReviewCard label="Extras" onEdit={() => goTo(3)}>
+              <ReviewRow k="Services" v={totalSelected ? `${totalSelected} selected` : "Suggest for me"} />
+              <ReviewRow k="Food" v={hasVeg && hasNonVeg ? `Veg ${form.vegCount}, non-veg ${form.nonVegCount}` : hasVeg ? `Veg, ${form.vegCount}` : hasNonVeg ? `Non-veg, ${form.nonVegCount}` : (food === "none" ? "Not needed" : "Not decided")} />
+              {vegMenuCount > 0 && <ReviewRow k="Veg menus" v={`${vegMenuCount} chosen`} />}
               {form.notes && <ReviewRow k="Notes" v={form.notes} />}
             </ReviewCard>
-            <div style={{ background:"#e8f5e8", border:"1px solid #b8ddb8", borderRadius:10, padding:"12px 16px", marginBottom:16, fontSize:12, color:"#2e7d32", lineHeight:1.75 }}>
-              ✅ Tapping <strong>Confirm My Request</strong> saves your enquiry with MAXX Events. WhatsApp then opens so you can also send the details to <strong>+91 87786 67396</strong> — your request is confirmed even if you skip that step.
-            </div>
             {saveError && (
-              <div role="alert" style={{ background:"#fdecea", border:"1px solid #f5c6c2", borderRadius:10, padding:"12px 16px", marginBottom:12, fontSize:12.5, color:"#b3261e", lineHeight:1.7 }}>
+              <div role="alert" style={{ background:"#FDECEA", border:"1px solid #F5C6C2", borderRadius:12, padding:"14px 16px", marginBottom:12, fontSize:15, color:"#B3261E", lineHeight:1.6 }}>
                 {saveError}
-                <div style={{ marginTop:8 }}>
+                <div style={{ marginTop:10 }}>
                   <button onClick={() => buildWhatsApp(true)} disabled={saving}
-                    style={{ background:"transparent", border:"1px solid #b3261e", color:"#b3261e", borderRadius:8, padding:"6px 12px", fontSize:12, fontWeight:700, cursor:"pointer" }}>
+                    style={{ background:"#fff", border:"1.5px solid #B3261E", color:"#B3261E", borderRadius:10, padding:"10px 14px", fontSize:14, fontWeight:600, cursor:"pointer", fontFamily:"inherit" }}>
                     Send on WhatsApp anyway
                   </button>
                 </div>
               </div>
             )}
-            <button onClick={() => buildWhatsApp(false)} disabled={saving}
-              style={{ width:"100%", background:"#0F7B45", border:"none", borderRadius:12, padding:"16px 20px", fontSize:15, fontWeight:800, color:"#fff", cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", gap:10, boxShadow:"0 4px 16px rgba(37,211,102,0.35)", opacity: saving ? 0.7 : 1 }}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-              {saving ? "Saving your request…" : "Confirm My Request"}
-            </button>
+            <p style={{ fontSize:14, color:MUTED, lineHeight:1.6, margin:"4px 0 0" }}>Confirming saves your request with MAXX Events. WhatsApp then opens so you can also send the details to +91 87786 67396.</p>
           </div>
         )}
+      </div>
 
-        {/* NAV */}
-        <div style={{ display:"flex", gap:10, marginTop:18 }}>
-          {step > 0 && (
-            <button onClick={() => setStep(s => s-1)}
-              style={{ flex:1, background:"#fff", border:`1.5px solid ${NAVY}`, color:NAVY, borderRadius:10, padding:"12px", fontSize:13, fontWeight:600, cursor:"pointer" }}>
-              ← Back
-            </button>
+      {/* BOTTOM ACTION BAR */}
+      <div style={{ position:"fixed", left:0, right:0, bottom:0, zIndex:30, background:"rgba(251,248,242,.97)", borderTop:`1px solid ${LINE}`, padding:"10px 18px calc(10px + env(safe-area-inset-bottom))" }}>
+        <div style={{ maxWidth:560, margin:"0 auto" }}>
+          {step < steps.length - 1 && !canNext() && step > 0 && (
+            <div style={{ fontSize:13, color:MUTED, marginBottom:6, textAlign:"center" }}>{missing()}</div>
           )}
-          {step < steps.length-1 && (
-            <button aria-disabled={!canNext()} onClick={() => { if (canNext()) { if (step >= 1) saveDraft(step + 2); setStep(s => s+1); } }}
-              style={{ flex:2, background:canNext() ? NAVY:"#D9C7AE", color:canNext() ? "#fff":"#6B5A55", border:"none", borderRadius:10, padding:"12px", fontSize:14, fontWeight:700, cursor:canNext() ? "pointer":"not-allowed", transition:"all 0.2s" }}>
-              Continue →
-            </button>
-          )}
-        </div>
-
-        <div style={{ textAlign:"center", marginTop:22, paddingBottom:24 }}>
-          <div style={{ fontSize:11, color:"#6B5A55", letterSpacing:"0.12em" }}>
-            MAXX Events &nbsp;·&nbsp; +91 87786 67396
+          <div style={{ display:"flex", gap:10 }}>
+            {step > 0 && (
+              <button type="button" onClick={() => goTo(step - 1)}
+                style={{ flex:"0 0 auto", background:"#fff", border:`1.5px solid ${LINE}`, color:INK, borderRadius:12, padding:"0 18px", minHeight:52, fontSize:15, fontWeight:600, cursor:"pointer", fontFamily:"inherit" }}>
+                Back
+              </button>
+            )}
+            {step < steps.length - 1 && (
+              <button type="button" aria-disabled={!canNext()} onClick={goNext}
+                style={{ flex:1, background:canNext() ? MAROON : "#D9C7AE", color:canNext() ? "#fff" : MUTED, border:"none", borderRadius:12, minHeight:52, fontSize:16, fontWeight:600, cursor:canNext() ? "pointer" : "not-allowed", fontFamily:"inherit" }}>
+                {step === 3 && !totalSelected && !food && !form.notes ? "Skip, I'll discuss on a call" : "Continue"}
+              </button>
+            )}
+            {step === steps.length - 1 && (
+              <button type="button" onClick={() => buildWhatsApp(false)} disabled={saving}
+                style={{ flex:1, background:"#0F7B45", border:"none", borderRadius:12, minHeight:52, fontSize:16, fontWeight:700, color:"#fff", cursor:"pointer", fontFamily:"inherit", opacity: saving ? 0.7 : 1 }}>
+                {saving ? "Saving your request…" : "Confirm My Request"}
+              </button>
+            )}
           </div>
         </div>
       </div>
