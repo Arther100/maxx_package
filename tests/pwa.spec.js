@@ -21,8 +21,8 @@ test('service worker installs and the site opens offline', async ({ page, contex
   await context.setOffline(true);
   await page.reload();
   await expect(page.locator('.hero-title')).toBeVisible();
-  await page.goto('/admin/users.html').catch(() => {});
-  await expect(page.getByText(/offline/i).first()).toBeVisible();
+  await page.goto('/admin/users.html', { waitUntil: 'commit', timeout: 20000 }).catch(() => {});
+  await expect(page.getByRole('heading', { name: /offline/i })).toBeVisible({ timeout: 15000 });
   await context.setOffline(false);
 });
 

@@ -1,5 +1,5 @@
 /* MAXX Events service worker. Bump VERSION on every deploy that changes cached files. */
-const VERSION = 'maxx-v3-2026-12-21';
+const VERSION = 'maxx-v4-2026-12-21';
 const PRECACHE = [
   './', './index.html', './offline.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/favicon-48.png',
@@ -28,14 +28,22 @@ self.addEventListener('activate', (e) => {
     .then(() => self.clients.claim()));
 });
 
+// Pages: try the network, but on weak signal (venue halls) fall back to the saved copy after 4 s.
 async function networkFirst(req) {
   const cache = await caches.open(VERSION);
-  try {
-    const res = await fetch(req);
+  const fallback = async () => (await cache.match(req, { ignoreSearch: true })) || cache.match('./offline.html');
+  const live = fetch(req).then((res) => {
     if (res.ok) cache.put(req, res.clone());
     return res;
+  });
+  const slow = new Promise((resolve) => setTimeout(() => resolve('slow'), 4000));
+  try {
+    const first = await Promise.race([live, slow]);
+    if (first !== 'slow') return first;
+    const saved = await cache.match(req, { ignoreSearch: true });
+    return saved || await live;   // nothing saved: keep waiting for the network
   } catch (err) {
-    return (await cache.match(req, { ignoreSearch: true })) || cache.match('./offline.html');
+    return fallback();
   }
 }
 async function staleWhileRevalidate(req) {
