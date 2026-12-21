@@ -372,3 +372,5 @@ p { margin: 0 0 1em; }
 .tier.featured .more-note { color: var(--gold-soft); }
 .tier-wa { display: block; text-align: center; font-size: 15px; margin-top: 10px; color: var(--maroon); }
 .tier.featured .tier-wa { color: var(--ivory); }
+.tier .tease li::before { display: none; }
+.tier .tease .ghost { display: block; height: 10px; border-radius: 5px; background: currentColor; opacity: .35; margin: 7px 0; }

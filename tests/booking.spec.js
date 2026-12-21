@@ -136,16 +136,22 @@ test('channel rules classify common links correctly', async ({ page }) => {
   expect(r).toEqual(['instagram', 'meta_ad', 'google_ad', 'referral', 'vendor', 'instagram', 'google', 'direct']);
 });
 
-test('a package card shows a taste, and its button opens the full package on the booking form', async ({ page }) => {
+test('a package card shows a taste, and its button opens the booking form with highlights only', async ({ page }) => {
   await blockLiveServices(page);
   await page.goto('/index.html');
   const gold = page.locator('.tier.featured');
   await expect(gold.locator('> ul > li')).toHaveCount(4);
   await expect(gold.locator('.tease')).toHaveAttribute('aria-hidden', 'true');
-  await gold.getByRole('link', { name: 'See full Gold package' }).click();
+  // the blurred part holds placeholder bars, not the real inclusions
+  await expect(gold.locator('.tease')).not.toContainText(/\w/);
+  const src = await (await page.request.get('/index.html')).text();
+  expect(src).not.toContain('Candid photography all days');
+  await gold.getByRole('link', { name: 'Get a Gold quote' }).click();
   await expect(page).toHaveURL(/booking_form\/\?package=Gold/);
   await expect(page.getByText('Gold package')).toBeVisible();
-  await expect(page.getByText("What's included (18)")).toBeVisible();
+  await expect(page.getByText('Plus 24 more inclusions.', { exact: false })).toBeVisible();
+  // never the full list: only the 4 highlights appear
+  await expect(page.getByText('Candid photography all days')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Wedding \/ Reception/ })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: /^Continue$/ }).click();
   await expect(page.getByText('Step 2 of 5')).toBeVisible();
