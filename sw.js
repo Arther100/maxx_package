@@ -1,5 +1,5 @@
 /* MAXX Events service worker. Bump VERSION on every deploy that changes cached files. */
-const VERSION = 'maxx-v4-2026-12-21';
+const VERSION = 'maxx-v5-2026-12-21';
 const PRECACHE = [
   './', './index.html', './offline.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/favicon-48.png',

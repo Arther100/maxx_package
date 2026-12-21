@@ -83,7 +83,7 @@ def page(c):
 <meta name="description" content="{esc(desc)}">
 {canonical}<meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
-<meta property="og:image" content="../images/{img}.jpg">
+<meta property="og:image" content="{(SITE_URL + "/images/" + img + ".jpg") if SITE_URL else "../images/" + img + ".jpg"}">
 <script type="application/ld+json">{ld}</script>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600&family=Noto+Sans+Tamil:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/city.css">
