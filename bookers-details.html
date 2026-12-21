@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0A0A0A">
+<meta name="theme-color" content="#FBF8F2">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -11,9 +11,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Leads — MAXX Events & Planners</title>
 <meta name="robots" content="noindex,nofollow">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Mukta+Malar:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="admin/css/admin-nav.css">
 <link rel="stylesheet" href="admin/css/admin-ui.css?v=20261117">
+<link rel="stylesheet" href="admin/css/admin-theme.css?v=20261221">
 <style>
 .toolbar { display: grid; gap: 12px; margin-bottom: 16px; }
 .toolbar-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
@@ -33,18 +34,18 @@
 .tools-menu button:hover { background: rgba(201, 168, 76, .1); }
 .tools-menu small { display: block; color: var(--dim); font-size: 11px; margin-top: 2px; }
 
-.year { margin-bottom: 14px; border: 1px solid var(--mid); border-radius: var(--radius); background: rgba(26, 26, 26, .55); overflow: hidden; }
+.year { margin-bottom: 14px; border: 1px solid var(--mid); border-radius: var(--radius); background: rgba(244, 236, 221, .9); overflow: hidden; }
 .year > .grp-head { background: var(--charcoal); }
 .grp-head { -webkit-user-select: none; user-select: none; caret-color: transparent; width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: transparent; border: 0; color: var(--white); cursor: pointer; text-align: left; }
 .grp-head:hover { background: rgba(201, 168, 76, .05); }
 .chev { width: 18px; height: 18px; color: var(--gold); transition: transform .2s var(--ease); flex: none; }
 .open > .grp-head .chev { transform: rotate(90deg); }
-.grp-title { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: .05em; line-height: 1; }
+.grp-title { font-family: 'Marcellus', sans-serif; font-size: 26px; letter-spacing: .05em; line-height: 1; }
 .month .grp-title { font-size: 20px; color: var(--gold-light); }
 .grp-meta { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .tag { font-size: 11px; color: var(--dim); border: 1px solid var(--mid); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
 .tag.gold { color: var(--gold); border-color: rgba(201, 168, 76, .35); }
-.tag.purple { color: #c18ad8; border-color: rgba(155, 89, 182, .4); }
+.tag.purple { color: #7B3F8C; border-color: rgba(155, 89, 182, .4); }
 .grp-body { display: none; }
 .open > .grp-body { display: block; }
 .month { border-top: 1px solid var(--mid); }

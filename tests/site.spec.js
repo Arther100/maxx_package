@@ -18,7 +18,9 @@ test('every WhatsApp link points to the MAXX number', async ({ page }) => {
   await page.goto('/index.html');
   const hrefs = await page.locator('a[href*="wa.me"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
   expect(hrefs.length).toBeGreaterThan(3);
-  for (const h of hrefs) expect(h).toContain(`wa.me/${WA}`);
+  // Main number everywhere; the second line (+91 63696 87944) appears only in the pricing note.
+  for (const h of hrefs) expect(h).toMatch(new RegExp(`wa\\.me/(${WA}|916369687944)`));
+  expect(hrefs.filter((h) => h.includes(`wa.me/${WA}`)).length).toBeGreaterThan(3);
   const blank = await page.locator('a[target="_blank"]:not([rel~="noopener"])').count();
   expect(blank).toBe(0);
 });
@@ -76,4 +78,42 @@ test('SEO and sharing tags are present', async ({ page }) => {
   await expect(page.locator('meta[property="og:title"]')).toHaveCount(1);
   const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
   expect(ld['@type']).toBe('LocalBusiness');
+});
+
+test('preview slider moves with keyboard and pointer', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/index.html');
+  const slider = page.getByRole('slider', { name: /compare/i });
+  await slider.focus();
+  await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft');
+  await expect.poll(() => page.locator('#compare').evaluate((el) => el.style.getPropertyValue('--pos'))).toBe('48%');
+});
+
+test('package and experience tabs switch panels', async ({ page }) => {
+  await page.goto('/index.html');
+  await page.getByRole('tab', { name: /Birthdays/ }).click();
+  await expect(page.locator('#p-fam')).toBeVisible();
+  await expect(page.locator('#p-wed')).toBeHidden();
+  await page.getByRole('tab', { name: 'Catering' }).click();
+  await expect(page.locator('#catering')).toBeVisible();
+  await expect(page.locator('#catering')).toContainText('₹150 veg');
+});
+
+test('reviews step through all seven', async ({ page }) => {
+  await page.goto('/index.html');
+  await page.locator('#qNext').click();
+  await expect(page.locator('#qCount')).toHaveText('2 of 7');
+  await page.locator('#qPrev').click(); await page.locator('#qPrev').click();
+  await expect(page.locator('#qCount')).toHaveText('7 of 7');
+});
+
+test('enquiry form opens WhatsApp with the details', async ({ page, context }) => {
+  await page.goto('/index.html');
+  await page.locator('#enquiry [name=name]').fill('Test Family');
+  await page.locator('#enquiry [name=phone]').fill('9876543210');
+  const popup = context.waitForEvent('page');
+  await page.getByRole('button', { name: 'Send on WhatsApp' }).click();
+  const p = await popup;
+  await p.waitForURL(/wa\.me/);
+  expect(decodeURIComponent(p.url())).toContain('Name: Test Family');
 });
