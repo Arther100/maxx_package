@@ -1,5 +1,5 @@
 /* MAXX Events service worker. Bump VERSION on every deploy that changes cached files. */
-const VERSION = 'maxx-v9-2026-12-21';
+const VERSION = 'maxx-v10-2026-12-21';
 const PRECACHE = [
   './', './index.html', './offline.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/favicon-48.png',
@@ -7,7 +7,7 @@ const PRECACHE = [
   './images/portfolio-4.webp', './images/portfolio-5.webp', './images/portfolio-6.webp',
   './booking_form/', './admin/login.html', './admin/index.html', './admin/events.html',
   './admin/event-feed.html', './bookers-details.html', './admin/css/admin-nav.css',
-  './admin/js/auth.js', './admin/js/offline-cache.js', './admin/js/admin-nav.js?v=20261221', './admin/js/lead-alerts.js', './admin/js/dashboard.js',
+  './admin/js/auth.js', './admin/js/offline-cache.js', './admin/js/admin-nav.js?v=20261221b', './admin/js/lead-alerts.js', './admin/js/dashboard.js',
   './admin/config.js', './admin/js/events.js', './admin/js/event-feed.js', './admin/css/admin-ui.css',
   './js/maxx-leads.js?v=20261221', './js/attribution.js', './js/packages.js?v=20261221', './css/maxx.css?v=20261221', './js/site.js?v=20261221', './images/hero-finished.webp', './images/hero-preview.webp'
 ];

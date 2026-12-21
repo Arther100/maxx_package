@@ -79,3 +79,49 @@
   .nav::-webkit-scrollbar, .admin-nav::-webkit-scrollbar { display: none; }
   .nav > *, .admin-nav > * { flex: 0 0 auto; white-space: nowrap; scroll-snap-align: start; min-height: 38px; }
 }
+
+/* 2026-12-21: phones use an app-style bottom tab bar instead of the scrolling top row */
+.tabbar, .more-sheet { display: none; }
+@media (max-width: 760px) {
+  html.has-tabbar #topNav { display: none; }
+  html.has-tabbar .header, html.has-tabbar .admin-header { padding: 12px 16px; }
+  html.has-tabbar body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+  .tabbar {
+    display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 260;
+    background: rgba(251, 248, 242, .97); border-top: 1px solid #E3D6C0;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    view-transition-name: admin-tabbar;
+  }
+  .tab {
+    flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 6px 2px; border: 0; background: none; border-radius: 12px;
+    color: #6B5A55; font: 600 11px/1.1 "Mukta Malar", system-ui, sans-serif; text-decoration: none; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tab span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .tab.on { color: #5B1020; }
+  .tab.on svg { background: rgba(91, 16, 32, .09); border-radius: 999px; padding: 3px 12px; box-sizing: content-box; }
+  .tab:not(.on) svg { padding: 3px 12px; box-sizing: content-box; }
+  .tab:active { background: rgba(91, 16, 32, .05); }
+  .tab:focus-visible, .sheet-link:focus-visible { outline: 2px solid #5B1020; outline-offset: 2px; }
+  .more-sheet:not([hidden]) {
+    display: flex; align-items: flex-end; position: fixed; inset: 0; z-index: 255;
+    background: rgba(36, 20, 25, .28);
+  }
+  .sheet-card {
+    width: 100%; background: #FBF8F2; border-radius: 18px 18px 0 0; border-top: 1px solid #E3D6C0;
+    padding: 8px 12px calc(80px + env(safe-area-inset-bottom)); display: grid; gap: 2px;
+    animation: sheet-up .18s ease-out;
+  }
+  .sheet-grip { width: 40px; height: 4px; border-radius: 4px; background: #E3D6C0; margin: 2px auto 8px; }
+  .sheet-link {
+    display: block; text-align: left; padding: 14px 12px; border-radius: 10px; border: 0; background: none;
+    color: #241419; font: 500 16px/1.2 "Mukta Malar", system-ui, sans-serif; text-decoration: none; cursor: pointer;
+  }
+  .sheet-link.on { background: rgba(91, 16, 32, .08); color: #5B1020; font-weight: 600; }
+  .sheet-out { color: #8E2A2A; border-top: 1px solid #EDE2CF; border-radius: 0; margin-top: 4px; }
+  .toasts { bottom: calc(80px + env(safe-area-inset-bottom)); }
+  @keyframes sheet-up { from { transform: translateY(24px); opacity: 0; } }
+}
+@media (prefers-reduced-motion: reduce) { .sheet-card { animation: none; } }
