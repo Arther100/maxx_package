@@ -123,7 +123,7 @@ def page(c):
   <section class="sec"><div class="wrap">
     <div class="sec-head"><h2>Packages</h2><p>Starting prices. The final quote depends on guest count, days, location and add-ons, with an itemised quotation and no hidden charges.</p></div>
     <div class="exp-list">{pk}</div>
-    <p class="more-link"><a class="btn btn-line" href="../index.html#packages">See everything in each package</a></p>
+    <p class="more-link"><a class="btn btn-line" href="../index.html#packages">Compare packages</a></p>
   </div></section>
 
   <section class="sec sec-sand"><div class="wrap">

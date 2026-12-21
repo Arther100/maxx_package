@@ -379,35 +379,22 @@ const PKG_NAME = (() => { try { return new URLSearchParams(location.search).get(
 const PKG = (window.MAXX_PACKAGES || {})[PKG_NAME] || null;
 
 function PackageCard() {
-  const [open, setOpen] = useState(true);
   if (!PKG) return null;
   return (
     <div style={{ background:"#fff", border:`1.5px solid ${TEMPLE}`, borderRadius:14, marginBottom:22, overflow:"hidden" }}>
-      <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open}
-        style={{ width:"100%", display:"flex", justifyContent:"space-between", alignItems:"center", gap:10, background:MAROON, color:"#fff", border:0, padding:"14px 16px", cursor:"pointer", fontFamily:"inherit", textAlign:"left" }}>
-        <span>
-          <span style={{ display:"block", fontFamily:"Marcellus,Georgia,serif", fontSize:22 }}>{PKG_NAME} package</span>
-          <span style={{ display:"block", fontSize:14, color:"#EBD9C2" }}>{PKG.price ? "Starting from " + PKG.price + "+" : "Priced after a free consultation"}</span>
-        </span>
-        <span aria-hidden="true" style={{ fontSize:22, color:GOLD }}>{open ? "−" : "+"}</span>
-      </button>
-      {open && (
-        <div style={{ padding:"14px 16px 16px" }}>
-          <div style={{ fontSize:14, fontWeight:600, color:INK, marginBottom:6 }}>What's included ({PKG.items.length})</div>
-          <ul style={{ margin:0, paddingLeft:18, color:INK, fontSize:15, lineHeight:1.7 }}>
-            {PKG.items.map(i => <li key={i}>{i}</li>)}
-          </ul>
-          {PKG.extras && PKG.extras.length > 0 && (
-            <>
-              <div style={{ fontSize:14, fontWeight:600, color:INK, margin:"12px 0 6px" }}>Also available, charged separately</div>
-              <ul style={{ margin:0, paddingLeft:18, color:MUTED, fontSize:14, lineHeight:1.7 }}>
-                {PKG.extras.map(i => <li key={i}>{i}</li>)}
-              </ul>
-            </>
-          )}
-          <p style={{ fontSize:13, color:MUTED, margin:"12px 0 0" }}>Starting price only. The final amount depends on customisation, guest count, location and date. Fill in the steps below to get your exact quote.</p>
-        </div>
-      )}
+      <div style={{ background:MAROON, color:"#fff", padding:"14px 16px" }}>
+        <div style={{ fontFamily:"Marcellus,Georgia,serif", fontSize:22 }}>{PKG_NAME} package</div>
+        <div style={{ fontSize:14, color:"#EBD9C2" }}>{PKG.price ? "Starting from " + PKG.price + "+" : "Priced after a free consultation"}</div>
+      </div>
+      <div style={{ padding:"14px 16px 16px" }}>
+        <div style={{ fontSize:14, fontWeight:600, color:INK, marginBottom:6 }}>Highlights</div>
+        <ul style={{ margin:0, paddingLeft:18, color:INK, fontSize:15, lineHeight:1.7 }}>
+          {(PKG.highlights || []).map(i => <li key={i}>{i}</li>)}
+        </ul>
+        <p style={{ fontSize:14, color:MUTED, margin:"10px 0 0", lineHeight:1.55 }}>
+          {PKG.more > 0 ? `Plus ${PKG.more} more inclusions. ` : ""}Your full package list and exact price come with your quote on WhatsApp. Fill in the steps below to get it.
+        </p>
+      </div>
     </div>
   );
 }
