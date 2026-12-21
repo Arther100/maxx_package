@@ -74,3 +74,16 @@ async function signInAsAdmin(page, { leads = sampleLeads(), role = 'superadmin' 
 }
 module.exports.signInAsAdmin = signInAsAdmin;
 module.exports.sampleLeads = sampleLeads;
+
+// Real offline: the network switch alone does not stop service-worker requests to localhost
+// on every Chromium build, so also refuse them at the network layer.
+async function goOffline(context) {
+  await context.setOffline(true);
+  await context.route(/localhost:4173/, (r) => r.abort('internetdisconnected'));
+}
+async function goOnline(context) {
+  await context.unroute(/localhost:4173/);
+  await context.setOffline(false);
+}
+module.exports.goOffline = goOffline;
+module.exports.goOnline = goOnline;

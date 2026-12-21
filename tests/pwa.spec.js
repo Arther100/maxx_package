@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { blockLiveServices } = require('./helpers');
+const { blockLiveServices, goOffline, goOnline } = require('./helpers');
 
 test.beforeEach(async ({ page }) => { await blockLiveServices(page); });
 
@@ -18,12 +18,12 @@ test('service worker installs and the site opens offline', async ({ page, contex
   await page.goto('/index.html');
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();                       // let the worker control the page
-  await context.setOffline(true);
+  await goOffline(context);
   await page.reload();
   await expect(page.locator('.hero-title')).toBeVisible();
   await page.goto('/admin/users.html', { waitUntil: 'commit', timeout: 20000 }).catch(() => {});
   await expect(page.getByRole('heading', { name: /offline/i })).toBeVisible({ timeout: 15000 });
-  await context.setOffline(false);
+  await goOnline(context);
 });
 
 test('every page links the manifest and registers the worker', async ({ request }) => {

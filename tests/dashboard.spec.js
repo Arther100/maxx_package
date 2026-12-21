@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { signInAsAdmin } = require('./helpers');
+const { signInAsAdmin, goOffline, goOnline } = require('./helpers');
 
 test('dashboard shows this month\'s numbers, target and to-do lists', async ({ page }) => {
   await signInAsAdmin(page);
@@ -33,11 +33,11 @@ test('dashboard opens offline from the last saved copy', async ({ page, context 
   await expect(page.locator('#kpis .kpi')).toHaveCount(5);
   await page.evaluate(() => navigator.serviceWorker.ready);
   await context.unrouteAll({ behavior: 'ignoreErrors' }); // fakes would still answer while "offline"
-  await context.setOffline(true);
+  await goOffline(context);
   await page.reload();
   await expect(page.locator('#maxxOfflineBanner')).toContainText('Offline');
   await expect(page.locator('#replyList')).toContainText('Ravi Waiting');
-  await context.setOffline(false);
+  await goOnline(context);
 });
 
 test('signing out wipes the offline copy', async ({ page }) => {
