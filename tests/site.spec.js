@@ -89,22 +89,24 @@ test('preview slider moves with keyboard and pointer', async ({ page }) => {
   await expect.poll(() => page.locator('#compare').evaluate((el) => el.style.getPropertyValue('--pos'))).toBe('48%');
 });
 
-test('package and experience tabs switch panels', async ({ page }) => {
+test('packages, experiences and reviews are all visible without tabs or sideways scrolling', async ({ page }) => {
   await page.goto('/index.html');
-  await page.getByRole('tab', { name: /Birthdays/ }).click();
-  await expect(page.locator('#p-fam')).toBeVisible();
-  await expect(page.locator('#p-wed')).toBeHidden();
-  await page.getByRole('tab', { name: 'Catering' }).click();
-  await expect(page.locator('#catering')).toBeVisible();
+  await expect(page.locator('[role="tab"]')).toHaveCount(0);
+  await expect(page.locator('#packages .tier')).toHaveCount(5);
+  for (const id of ['entries', 'addons', 'stalls', 'catering']) await expect(page.locator('#' + id)).toBeVisible();
   await expect(page.locator('#catering')).toContainText('₹150 veg');
+  const sideways = await page.evaluate(() => [...document.querySelectorAll('main *')].filter((el) => {
+    const s = getComputedStyle(el); return (s.overflowX === 'auto' || s.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 1;
+  }).length);
+  expect(sideways).toBe(0);
 });
 
-test('reviews step through all seven', async ({ page }) => {
+test('reviews show three, then all seven on request', async ({ page }) => {
   await page.goto('/index.html');
-  await page.locator('#qNext').click();
-  await expect(page.locator('#qCount')).toHaveText('2 of 7');
-  await page.locator('#qPrev').click(); await page.locator('#qPrev').click();
-  await expect(page.locator('#qCount')).toHaveText('7 of 7');
+  await expect(page.locator('.review').filter({ visible: true })).toHaveCount(3);
+  await page.locator('#moreReviews').click();
+  await expect(page.locator('.review').filter({ visible: true })).toHaveCount(7);
+  await expect(page.locator('#moreReviews')).toHaveAttribute('aria-expanded', 'true');
 });
 
 test('enquiry form opens WhatsApp with the details', async ({ page, context }) => {

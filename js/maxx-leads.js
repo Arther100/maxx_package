@@ -363,7 +363,7 @@
     mapLeadRow: mapLeadRow,
     createPublicLead: createPublicLead,
     saveDraft: saveDraft,
-    STEP_NAMES: ["Event type", "Details", "Venue", "Services", "Menu", "Review"],
+    STEP_NAMES: ["Event", "Your details", "Venue & budget", "Extras", "Confirm"],
     createAdminLead: createAdminLead,
     listLeads: listLeads,
     listActivity: listActivity,

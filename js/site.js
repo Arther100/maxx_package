@@ -80,18 +80,14 @@
   }
   window.addEventListener('hashchange', openFromHash); openFromHash();
 
-  // Reviews
-  var quotes = Array.prototype.slice.call(document.querySelectorAll('.quote'));
-  var qi = 0;
-  function showQuote(n) {
-    if (!quotes.length) return;
-    qi = (n + quotes.length) % quotes.length;
-    quotes.forEach(function (q, i) { q.classList.toggle('is-on', i === qi); });
-    var c = document.getElementById('qCount'); if (c) c.textContent = (qi + 1) + ' of ' + quotes.length;
-  }
-  var prev = document.getElementById('qPrev'), next = document.getElementById('qNext');
-  if (prev) prev.addEventListener('click', function () { showQuote(qi - 1); });
-  if (next) next.addEventListener('click', function () { showQuote(qi + 1); });
+  // Reviews: reveal the rest on request
+  var more = document.getElementById('moreReviews'), grid = document.getElementById('reviewGrid');
+  if (more && grid) more.addEventListener('click', function () {
+    var open = grid.classList.toggle('show-all');
+    more.setAttribute('aria-expanded', open ? 'true' : 'false');
+    more.textContent = open ? 'Show fewer reviews' : 'Show ' + grid.querySelectorAll('.is-extra').length + ' more reviews';
+    if (!open) grid.scrollIntoView({ block: 'start' });
+  });
 
   // Enquiry form -> WhatsApp
   window.sendWhatsApp = function (ev) {

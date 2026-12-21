@@ -15,6 +15,12 @@ test('dashboard shows this month\'s numbers, target and to-do lists', async ({ p
   await expect(page.locator('#targetText')).toHaveText('2 of 3–5 bookings');
   await expect(page.locator('#channels')).toContainText('Instagram');
   await expect(page.locator('#channels')).toContainText('Meta ad');
+  await expect(page.locator('#trend svg')).toBeVisible();
+  await expect(page.locator('#trend .hit')).toHaveCount(6);
+  await expect(page.locator('#funnel .funnel-row')).toHaveCount(4);
+  await expect(page.locator('#funnel .funnel-row').last()).toContainText('2');   // booked
+  await page.locator('#trend .hit').last().hover();
+  await expect(page.locator('#trend .tip')).toContainText('4 enquiries');
   await expect(page.locator('#replyList')).toContainText('Ravi Waiting');
   await expect(page.locator('#replyList a.wa')).toHaveAttribute('href', /wa\.me\/919876500004/);
   await expect(page.locator('#upcoming .item')).toHaveCount(2);
