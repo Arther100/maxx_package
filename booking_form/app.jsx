@@ -257,7 +257,7 @@ function StepTitle({ icon, title, sub }) {
     <div style={{ marginBottom:18 }}>
       <div style={{ fontSize:26, marginBottom:3 }}>{icon}</div>
       <div style={{ fontFamily:"Georgia,serif", fontSize:19, fontWeight:700, color:NAVY, marginBottom:2 }}>{title}</div>
-      <div style={{ fontSize:12, color:"#778" }}>{sub}</div>
+      <div style={{ fontSize:12, color:"#5a5f73" }}>{sub}</div>
     </div>
   );
 }
@@ -296,7 +296,7 @@ function ReviewCard({ label, children }) {
 function ReviewRow({ k, v }) {
   return (
     <div style={{ display:"flex", justifyContent:"space-between", fontSize:12, marginBottom:5, gap:10 }}>
-      <span style={{ color:"#778", flexShrink:0 }}>{k}</span>
+      <span style={{ color:"#5a5f73", flexShrink:0 }}>{k}</span>
       <span style={{ color:NAVY, fontWeight:600, textAlign:"right" }}>{v}</span>
     </div>
   );
@@ -318,10 +318,10 @@ function MenuCard({ menu, selected, onToggle }) {
             {selected && <span style={{ color:GOLD, marginRight:6 }}>✓</span>}
             {menu.name}
           </div>
-          <div style={{ fontSize:10, color:"#889", marginTop:2 }}>{(menu.items || []).length} items</div>
+          <div style={{ fontSize:11, color:"#5a5f73", marginTop:2 }}>{(menu.items || []).length} items</div>
         </div>
         <button type="button" onClick={() => setOpen(o => !o)}
-          style={{ flexShrink:0, background:"#f0f3fa", border:"none", borderRadius:6, padding:"6px 10px", fontSize:10, color:NAVY, cursor:"pointer", fontFamily:"inherit" }}>
+          style={{ flexShrink:0, background:"#f0f3fa", border:"none", borderRadius:6, padding:"6px 10px", fontSize:11, color:NAVY, cursor:"pointer", fontFamily:"inherit" }}>
           {open ? "Hide" : "View"}
         </button>
       </div>
@@ -447,6 +447,7 @@ function App() {
       services: form.selected,
       status: "New",
       source: "form",
+      ...((window.MaxxAttribution && window.MaxxAttribution.get()) || {}),
     };
 
     // 1) Save to the database FIRST. The server creates the unique quote reference.
@@ -537,6 +538,7 @@ function App() {
           notes: bookerData.notes,
           status: "New",
           source: "form",
+      ...((window.MaxxAttribution && window.MaxxAttribution.get()) || {}),
           services: form.selected,
         })
       }).catch(() => {});
@@ -565,6 +567,7 @@ function App() {
       nonVegCount: form.nonVegCount || "", vegCount: form.vegCount || "",
       notes: [form.notes, formatVegMenusText(form.vegMenus)].filter(Boolean).join(" | ") || "",
       vegMenus: form.vegMenus, services: form.selected,
+      ...((window.MaxxAttribution && window.MaxxAttribution.get()) || {}),
     };
     // Run saves one after another so two quick taps never create two drafts.
     draftChain.current = draftChain.current.then(async () => {
@@ -610,12 +613,12 @@ function App() {
             </a>
           )}
           <div style={{ background:"#fffbf0", border:`1.5px solid ${GOLD}`, borderRadius:10, padding:"12px 16px", marginBottom:16 }}>
-            <div style={{ fontSize:10, color:GOLD, fontWeight:700, textTransform:"uppercase", letterSpacing:"0.12em", marginBottom:4 }}>Your Quote Reference</div>
+            <div style={{ fontSize:11, color:GOLD, fontWeight:700, textTransform:"uppercase", letterSpacing:"0.12em", marginBottom:4 }}>Your Quote Reference</div>
             <div style={{ fontSize:20, fontWeight:800, color:NAVY, letterSpacing:"0.08em" }}>{form.quoteCode}</div>
-            <div style={{ fontSize:10, color:"#889", marginTop:3 }}>Share this code when contacting us</div>
+            <div style={{ fontSize:11, color:"#5a5f73", marginTop:3 }}>Share this code when contacting us</div>
           </div>
           <div style={{ background:"#f0f3fa", borderRadius:10, padding:"12px 16px", marginBottom:20 }}>
-            <div style={{ fontSize:10, color:GOLD, fontWeight:700, textTransform:"uppercase", letterSpacing:"0.12em", marginBottom:3 }}>Direct Contact</div>
+            <div style={{ fontSize:11, color:GOLD, fontWeight:700, textTransform:"uppercase", letterSpacing:"0.12em", marginBottom:3 }}>Direct Contact</div>
             <div style={{ fontSize:15, fontWeight:700, color:NAVY }}>📱 +91 87786 67396</div>
           </div>
           <button onClick={() => { setSubmitted(false); setSaveError(""); setWaUrl(""); setStep(0); setMenuTab("breakfast"); setCateringTab("veg"); setForm({ name:"",phone:"",personName:"",date:"",location:"",budget:"",venueType:"",venueNote:"",eventType:"",selected:{},vegMenus:emptyVegMenus(),nonVegCount:"",vegCount:"",notes:"",customBudget:"",quoteCode:"" }); }}
@@ -640,12 +643,12 @@ function App() {
                 background: i < step ? GOLD : i === step ? "#fff" : "rgba(255,255,255,0.1)",
                 color: i < step ? NAVY : i === step ? NAVY : "#556",
                 display:"flex", alignItems:"center", justifyContent:"center",
-                fontSize:10, fontWeight:800, marginBottom:3,
+                fontSize:11, fontWeight:800, marginBottom:3,
                 border: i === step ? `2px solid ${GOLD}` : "2px solid transparent",
               }}>
                 {i < step ? "✓" : i + 1}
               </div>
-              <div style={{ fontSize:8, color: i <= step ? GOLD : "#445", fontWeight: i === step ? 700 : 400, textAlign:"center" }}>{s}</div>
+              <div style={{ fontSize:11, color: i <= step ? GOLD : "#9aa3c0", fontWeight: i === step ? 700 : 400, textAlign:"center" }}>{s}</div>
             </div>
           ))}
         </div>
@@ -666,7 +669,7 @@ function App() {
                   style={{ background:form.eventType===e.id ? NAVY:"#fff", color:form.eventType===e.id ? "#fff":NAVY, border:`2px solid ${form.eventType===e.id ? GOLD:"#dde2f0"}`, borderRadius:10, padding:"12px 16px", fontSize:13, fontWeight:600, cursor:"pointer", textAlign:"left", display:"flex", alignItems:"center", justifyContent:"space-between", transition:"all 0.2s" }}>
                   <div>
                     <div>{e.label}</div>
-                    <div style={{ fontSize:10, color:form.eventType===e.id ? "#aabbdd":"#889", marginTop:2, fontWeight:400 }}>{e.sub}</div>
+                    <div style={{ fontSize:11, color:form.eventType===e.id ? "#aabbdd":"#5a5f73", marginTop:2, fontWeight:400 }}>{e.sub}</div>
                   </div>
                   {form.eventType===e.id && <span style={{ color:GOLD, fontSize:18 }}>✓</span>}
                 </button>
@@ -684,7 +687,7 @@ function App() {
             <Field label="Bride / Groom / Girl's Name" value={form.personName} onChange={v => set("personName",v)} placeholder="Name of the person being celebrated" />
             <Field label="Event Date *" value={form.date} onChange={v => set("date",v)} type="date" />
             <Field label="Event City / Location *" value={form.location} onChange={v => set("location",v)} placeholder="e.g. Chengalpet, Chennai" />
-            <p style={{ fontSize:11, color:"#778", lineHeight:1.6, margin:"2px 0 10px" }}>By continuing, you agree that MAXX Events may contact you on this number about your enquiry.</p>
+            <p style={{ fontSize:11, color:"#5a5f73", lineHeight:1.6, margin:"2px 0 10px" }}>By continuing, you agree that MAXX Events may contact you on this number about your enquiry.</p>
             <div style={{ marginBottom:6 }}>
               <label style={labelStyle}>Budget Range *</label>
               {form.eventType === "haldi" && (
@@ -710,7 +713,7 @@ function App() {
                       style={{ flex:1, border:"1.5px solid #C9A84C", borderRadius:8, padding:"10px 12px", fontSize:13, color:NAVY, outline:"none", fontFamily:"inherit", background:"#fffdf5" }}
                     />
                   </div>
-                  <div style={{ fontSize:10, color:"#889", marginTop:4 }}>We'll plan a custom package matching your vision</div>
+                  <div style={{ fontSize:11, color:"#5a5f73", marginTop:4 }}>We'll plan a custom package matching your vision</div>
                 </div>
               )}
             </div>
@@ -727,7 +730,7 @@ function App() {
                   style={{ background:form.venueType===v.id ? NAVY:"#fff", color:form.venueType===v.id ? "#fff":NAVY, border:`2px solid ${form.venueType===v.id ? GOLD:"#dde2f0"}`, borderRadius:10, padding:"12px 16px", fontSize:13, fontWeight:600, cursor:"pointer", textAlign:"left", display:"flex", alignItems:"center", justifyContent:"space-between", transition:"all 0.2s" }}>
                   <div>
                     <div>{v.label}</div>
-                    <div style={{ fontSize:10, color:form.venueType===v.id ? "#aabbdd":"#889", marginTop:2, fontWeight:400 }}>{v.sub}</div>
+                    <div style={{ fontSize:11, color:form.venueType===v.id ? "#aabbdd":"#5a5f73", marginTop:2, fontWeight:400 }}>{v.sub}</div>
                   </div>
                   {form.venueType===v.id && <span style={{ color:GOLD, fontSize:18 }}>✓</span>}
                 </button>
@@ -750,7 +753,7 @@ function App() {
               <span style={{ fontSize:12, color:GOLD, fontWeight:700 }}>
                 {EVENT_TYPES.find(e => e.id===form.eventType)?.label}
               </span>
-              <span style={{ fontSize:10, color:"#667" }}>— showing relevant services only</span>
+              <span style={{ fontSize:11, color:"#9aa3c0" }}>— showing relevant services only</span>
             </div>
             {totalSelected > 0 && (
               <div style={{ background:"#e8f4e8", border:"1px solid #b8ddb8", borderRadius:8, padding:"8px 14px", marginBottom:14, fontSize:12, color:"#2e7d32", fontWeight:600 }}>
@@ -873,7 +876,7 @@ function App() {
             )}
 
             {!hasVeg && !hasNonVeg && (
-              <div style={{ fontSize:12, color:"#889", textAlign:"center", padding:"8px 0 12px" }}>
+              <div style={{ fontSize:12, color:"#5a5f73", textAlign:"center", padding:"8px 0 12px" }}>
                 Fill in at least one tab — veg, non-veg, or both
               </div>
             )}
@@ -971,7 +974,7 @@ function App() {
         </div>
 
         <div style={{ textAlign:"center", marginTop:22, paddingBottom:24 }}>
-          <div style={{ fontSize:9.5, color:"#99aacc", letterSpacing:"0.12em", textTransform:"uppercase" }}>
+          <div style={{ fontSize:11, color:"#5a5f73", letterSpacing:"0.12em", textTransform:"uppercase" }}>
             MAXX Events &nbsp;·&nbsp; +91 87786 67396
           </div>
         </div>

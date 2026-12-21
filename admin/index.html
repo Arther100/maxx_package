@@ -42,6 +42,46 @@ body{background:var(--black);color:var(--white);font-family:'Outfit',sans-serif;
 .link:hover{background:rgba(201,168,76,.08)}
 .error{display:none;background:rgba(255,80,80,.1);border:1px solid rgba(255,80,80,.35);color:#ff8f8f;border-radius:8px;padding:12px;font-size:13px;line-height:1.5}
 .loading{color:var(--muted);font-size:13px}
+
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.wrap{max-width:1100px}
+.topline{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.topline .subtitle{margin-bottom:0;text-transform:none}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+.ctl{background:var(--charcoal);color:var(--white);border:1px solid var(--mid);border-radius:8px;padding:9px 12px;font:inherit;font-size:13px;color-scheme:dark;cursor:pointer}
+.ctl.on{border-color:var(--gold);color:var(--gold)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--charcoal);border:1px solid var(--mid);border-radius:12px;padding:14px;text-decoration:none;color:inherit;display:block}
+.kpi:hover{border-color:rgba(201,168,76,.5)}
+.kpi-num{font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--gold);letter-spacing:.03em;line-height:1}
+.kpi-label{font-size:11px;color:#9a9a9a;text-transform:uppercase;letter-spacing:.08em;margin-top:6px}
+.kpi-sub{font-size:12px;color:#bdb6aa;margin-top:4px}
+.panel{margin-bottom:14px}
+.panel h2 .count{color:var(--white);opacity:.6;margin-left:6px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.two .panel{margin-bottom:0}.two{margin-bottom:14px}
+.target-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.target-head span{font-size:14px;font-weight:600}
+.bar{height:12px;background:var(--mid);border-radius:999px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold-light));border-radius:999px;transition:width .6s}
+.hint{font-size:12px;color:#9a9a9a;margin-top:8px}
+.channels{display:grid;gap:8px}
+.ch{display:grid;grid-template-columns:110px 1fr 70px;align-items:center;gap:10px;font-size:13px}
+.ch-bar{height:10px;background:var(--mid);border-radius:999px;overflow:hidden;position:relative}
+.ch-bar i{position:absolute;inset:0 auto 0 0;background:rgba(201,168,76,.45);border-radius:999px}
+.ch-bar b{position:absolute;inset:0 auto 0 0;background:var(--gold);border-radius:999px}
+.ch-n{text-align:right;color:#bdb6aa;font-size:12px}
+.legend{font-size:11px;color:#9a9a9a;margin-top:4px}
+.legend i,.legend b{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:-1px}
+.legend i{background:rgba(201,168,76,.45)}.legend b{background:var(--gold)}
+.list{display:grid;gap:8px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;background:var(--black);border:1px solid var(--mid);border-radius:10px}
+.item .who{font-size:14px;font-weight:600}
+.item .meta{font-size:12px;color:#9a9a9a;margin-top:2px}
+.wa{background:#0F7B45;color:#fff;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap}
+.empty-s{font-size:13px;color:#9a9a9a;padding:6px 0}
+.note{background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.3);color:var(--gold-light);border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.stale{opacity:.75}
 </style>
 </head>
 <body>
@@ -62,112 +102,74 @@ body{background:var(--black);color:var(--white);font-family:'Outfit',sans-serif;
   </header>
 
   <main class="wrap">
-    <h1 class="title">Welcome <span id="welcomeName">...</span></h1>
-    <p class="subtitle">Authenticated profile loaded from Supabase + RLS.</p>
-
+    <div class="topline">
+      <div>
+        <h1 class="title">Welcome <span id="welcomeName">...</span></h1>
+        <p class="subtitle"><span id="roleValue">-</span> · <span id="orgValue">-</span> · <span id="emailValue">-</span></p>
+      </div>
+      <div class="controls">
+        <label class="sr-only" for="monthPick">Month</label>
+        <input type="month" id="monthPick" class="ctl">
+        <button type="button" class="ctl" id="alertBtn">🔔 New-lead alerts</button>
+      </div>
+    </div>
     <div id="errorBox" class="error"></div>
-    <div id="loadingBox" class="loading">Loading profile...</div>
+    <div id="offlineBox" class="note" style="display:none"></div>
+    <div id="loadingBox" class="loading">Loading dashboard…</div>
 
-    <section id="profileSection" style="display:none">
-      <div class="grid">
-        <div class="card">
-          <div class="label">Email</div>
-          <div id="emailValue" class="value">-</div>
+    <section id="dash" style="display:none">
+      <div class="kpis" id="kpis"></div>
+
+      <div class="panel target">
+        <div class="target-head"><h2>Monthly target</h2><span id="targetText"></span></div>
+        <div class="bar" role="progressbar" aria-label="Bookings against target" id="targetBar"><i></i></div>
+        <p class="hint" id="targetHint"></p>
+      </div>
+
+      <div class="two">
+        <div class="panel">
+          <h2>Where leads came from</h2>
+          <div id="channels" class="channels"></div>
         </div>
-        <div class="card">
-          <div class="label">Role</div>
-          <div id="roleValue" class="value">-</div>
-          <span id="rolePill" class="role-pill"></span>
+        <div class="panel">
+          <h2>Reply now <span class="count" id="replyCount"></span></h2>
+          <div id="replyList" class="list"></div>
         </div>
-        <div class="card">
-          <div class="label">Organization</div>
-          <div id="orgValue" class="value">-</div>
+      </div>
+
+      <div class="two">
+        <div class="panel">
+          <h2>Upcoming confirmed events</h2>
+          <div id="upcoming" class="list"></div>
         </div>
-        <div class="card">
-          <div class="label">Organization ID</div>
-          <div id="orgIdValue" class="value">-</div>
+        <div class="panel">
+          <h2>Follow up — stopped before confirming</h2>
+          <div id="drafts" class="list"></div>
         </div>
       </div>
 
       <div class="panel">
         <h2>Modules</h2>
-        <p id="modulesHelp">Loading menu…</p>
         <div class="links" id="moduleLinks">
-          <a class="link" href="events.html" data-module="events">Events CRUD</a>
+          <a class="link" href="../bookers-details.html" data-module="leads">Leads</a>
+          <a class="link" href="events.html" data-module="events">Events</a>
           <a class="link" href="operations.html" data-module="operations">Operations</a>
-          <a class="link" href="event-assign.html" data-module="event_assign">Assign Users to Events</a>
+          <a class="link" href="event-assign.html" data-module="event_assign">Assign Users</a>
           <a class="link" href="event-feed.html" data-module="event_feed">Event Feed</a>
-          <a class="link" href="users.html" data-module="users">User Management</a>
-          <a class="link" href="../bookers-details.html" data-module="leads">Leads Dashboard</a>
+          <a class="link" href="users.html" data-module="users">Users</a>
           <a class="link" href="../manual-entry.html" data-module="manual_entry">Manual Entry</a>
           <a class="link" href="../booking_form/index.html" data-module="booking_form">Booking Form</a>
         </div>
       </div>
     </section>
   </main>
-
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script src="js/auth.js"></script>
-  <script>
-    (async function () {
-      const errorBox = document.getElementById("errorBox");
-      const loadingBox = document.getElementById("loadingBox");
-      const profileSection = document.getElementById("profileSection");
-      const welcomeName = document.getElementById("welcomeName");
-      const emailValue = document.getElementById("emailValue");
-      const roleValue = document.getElementById("roleValue");
-      const rolePill = document.getElementById("rolePill");
-      const orgValue = document.getElementById("orgValue");
-      const orgIdValue = document.getElementById("orgIdValue");
-      const logoutBtn = document.getElementById("logoutBtn");
-
-      function showError(message) {
-        loadingBox.style.display = "none";
-        errorBox.style.display = "block";
-        errorBox.textContent = message;
-      }
-
-      logoutBtn.addEventListener("click", async function () {
-        try {
-          await MaxxAuth.signOut();
-          window.location.href = "login.html";
-        } catch (err) {
-          showError(err.message || "Failed to sign out.");
-        }
-      });
-
-      try {
-        const session = await MaxxAuth.requireAuth("login.html");
-        if (!session) return;
-
-        const me = await MaxxAuth.getMe();
-        welcomeName.textContent = me.full_name || me.email;
-        emailValue.textContent = me.email || "-";
-        roleValue.textContent = me.role || "-";
-        rolePill.textContent = me.role || "unknown";
-        orgValue.textContent = me.organization_name || (me.role === "platform_owner" ? "Global (no org scope)" : "-");
-        orgIdValue.textContent = me.organization_id || "null";
-
-        // Managers/clients only use Event Feed (upload/view) — not the full dashboard.
-        if (!MaxxAuth.isFullAdmin(me.role)) {
-          window.location.href = "event-feed.html";
-          return;
-        }
-
-        var help = document.getElementById("modulesHelp");
-        help.textContent =
-          "Full admin menu: create users, assign them to events, manage events/leads, and open booking tools.";
-
-        MaxxAuth.applyAdminNav(me.role);
-
-        loadingBox.style.display = "none";
-        profileSection.style.display = "block";
-      } catch (err) {
-        showError(err.message || "Failed to load profile.");
-      }
-    })();
-  </script>
+  <script src="../js/maxx-leads.js?v=20261221"></script>
+  <script src="js/offline-cache.js"></script>
+  <script src="js/lead-alerts.js"></script>
+  <script src="js/dashboard.js"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('../sw.js').catch(function () {}); });

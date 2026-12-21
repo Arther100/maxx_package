@@ -25,6 +25,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>MAXX Events & Planners — South Tamil Nadu's AI Event Planner</title>
 <meta name="description" content="South Tamil Nadu's first AI-powered event planning company. Wedding, Birthday, Baby Shower, Corporate — complete A to Z event planning across Madurai, Tirunelveli, Thoothukudi, Nagercoil.">
+<link rel="preload" as="image" href="images/hero.webp" fetchpriority="high">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -35,7 +38,7 @@
   --white: #F8F4EE;
   --charcoal: #1A1A1A;
   --mid: #2A2A2A;
-  --muted: #666;
+  --muted: #999;
   --gold-rgb: 201,168,76;
 }
 
@@ -207,7 +210,7 @@ footer{background:var(--charcoal);border-top:1px solid var(--mid);padding:40px 5
 .footer-links a:hover{color:var(--white)}
 .footer-bottom{border-top:1px solid var(--mid);padding-top:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
 .footer-copy{font-size:12px;color:var(--muted)}
-.footer-tagline{font-size:12px;color:rgba(201,168,76,.6);font-style:italic}
+.footer-tagline{font-size:12px;color:#C9A84C;font-style:italic}
 
 /* ── ALERT BANNER ── */
 .ai-banner{background:linear-gradient(135deg,var(--gold-dark),var(--gold));padding:12px 5vw;text-align:center}
@@ -307,7 +310,7 @@ footer{background:var(--charcoal);border-top:1px solid var(--mid);padding:40px 5
 
 /* ── 2026-12 UI REFRESH ── */
 .btn-gold,.btn-outline{display:inline-block;text-align:center;line-height:1.35}
-.hero-bg{background:linear-gradient(180deg,rgba(10,10,10,.55) 0%,rgba(10,10,10,.82) 60%,var(--black) 100%),url('images/portfolio-3.webp') center/cover no-repeat}
+.hero-bg{background:linear-gradient(180deg,rgba(10,10,10,.55) 0%,rgba(10,10,10,.82) 60%,var(--black) 100%),url('images/hero.webp') center/cover no-repeat}
 .hero-ta{font-family:'Noto Sans Tamil',sans-serif;font-size:clamp(15px,2vw,18px);color:var(--gold-light);margin:-12px 0 28px}
 a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--gold-light);outline-offset:3px}
 .mbar{display:none}
@@ -322,12 +325,15 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
   body{padding-bottom:64px}
   .mbar{display:grid;grid-template-columns:1fr 1fr 1.3fr;position:fixed;left:0;right:0;bottom:0;z-index:300;background:rgba(10,10,10,.96);backdrop-filter:blur(10px);border-top:1px solid rgba(201,168,76,.25);padding:8px 8px calc(8px + env(safe-area-inset-bottom));gap:8px}
   .mbar a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:6px;font-size:13px;font-weight:600;text-decoration:none;letter-spacing:.03em}
-  .mbar .m-call{border:1px solid rgba(201,168,76,.4);color:var(--gold)}
-  .mbar .m-wa{background:#25D366;color:#fff}
+  .mbar .m-call{background:#141414;border:1px solid rgba(201,168,76,.4);color:var(--gold)}
+  .mbar .m-wa{background:#0F7B45;color:#fff}
   .mbar .m-book{background:var(--gold);color:var(--black)}
 }
 .swipe-hint{display:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+a.city-pill{text-decoration:none;color:inherit;border-color:rgba(201,168,76,.45)}
+a.city-pill:hover{border-color:var(--gold)}
+p a{text-decoration:underline;text-underline-offset:2px}
 </style>
 </head>
 <body>
@@ -802,7 +808,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 
     </div><!-- /stall-grid -->
     <p class="stall-more">Additional stalls available — cotton candy, chai counter, juice bar, live pasta, chaat counter.
-      <a href="https://wa.me/918778667396?text=Hi MAXX Events 🙏 I want to know about add-on stalls for my event." style="color:var(--gold);text-decoration:none" target="_blank" rel="noopener">Contact us for full list →</a>
+      <a href="https://wa.me/918778667396?text=Hi MAXX Events 🙏 I want to know about add-on stalls for my event." style="color:var(--gold);text-decoration:underline" target="_blank" rel="noopener">Contact us for full list →</a>
     </p>
   </div>
 </section>
@@ -1188,15 +1194,15 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
     <h2 class="section-title">CITIES WE SERVE</h2>
     <p class="section-sub">Growing across all of South Tamil Nadu. Your city. Our team.</p>
     <div class="cities-grid">
-      <div class="city-pill"><div class="city-name">Madurai</div><div class="city-note">Home base ✦</div></div>
+      <a class="city-pill" href="city/madurai.html"><div class="city-name">Madurai</div><div class="city-note">Home base ✦</div></a>
       <div class="city-pill"><div class="city-name">Chennai</div><div class="city-note">Active</div></div>
-      <div class="city-pill"><div class="city-name">Coimbatore</div><div class="city-note">Active</div></div>
+      <a class="city-pill" href="city/coimbatore.html"><div class="city-name">Coimbatore</div><div class="city-note">Active</div></a>
       <div class="city-pill"><div class="city-name">Trichy</div><div class="city-note">Active</div></div>
       <div class="city-pill"><div class="city-name">Salem</div><div class="city-note">Active</div></div>
-      <div class="city-pill"><div class="city-name">Tirunelveli</div><div class="city-note">Active</div></div>
-      <div class="city-pill"><div class="city-name">Thoothukudi</div><div class="city-note">Active</div></div>
-      <div class="city-pill"><div class="city-name">Nagercoil</div><div class="city-note">Active</div></div>
-      <div class="city-pill"><div class="city-name">Dindigul</div><div class="city-note">Active</div></div>
+      <a class="city-pill" href="city/tirunelveli.html"><div class="city-name">Tirunelveli</div><div class="city-note">Active</div></a>
+      <a class="city-pill" href="city/thoothukudi.html"><div class="city-name">Thoothukudi</div><div class="city-note">Active</div></a>
+      <a class="city-pill" href="city/nagercoil.html"><div class="city-name">Nagercoil</div><div class="city-note">Active</div></a>
+      <a class="city-pill" href="city/dindigul.html"><div class="city-name">Dindigul</div><div class="city-note">Active</div></a>
       <div class="city-pill"><div class="city-name">Virudhunagar</div><div class="city-note">Active</div></div>
       <div class="city-pill"><div class="city-name">Erode</div><div class="city-note">Active</div></div>
       <div class="city-pill"><div class="city-name">Tirupur</div><div class="city-note">Active</div></div>
@@ -1266,7 +1272,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
       <div class="contact-form">
         <input class="form-input" type="text" placeholder="Your name">
         <input class="form-input" type="tel" placeholder="WhatsApp number">
-        <select class="form-select">
+        <select class="form-select" aria-label="Type of event">
           <option value="" disabled selected>Type of event</option>
           <option>Wedding</option>
           <option>Reception</option>
@@ -1337,6 +1343,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
   <a class="m-book" href="booking_form/">Book Now</a>
 </div>
 
+<script src="js/attribution.js"></script>
 <script>
 // Mobile menu
 function toggleMenu(){
