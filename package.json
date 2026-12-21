@@ -1,0 +1,13 @@
+{
+  "name": "maxx-events-site",
+  "private": true,
+  "scripts": {
+    "build:form": "esbuild booking_form/app.jsx --loader:.jsx=jsx --minify --target=es2018 --outfile=booking_form/app.js",
+    "serve": "node tests/serve.mjs",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.57.0",
+    "esbuild": "0.24.2"
+  }
+}
