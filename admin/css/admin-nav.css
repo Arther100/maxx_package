@@ -1,8 +1,8 @@
 /* Shared admin top nav — same look on every screen */
 .header,
 .admin-header {
-  background: #1a1a1a;
-  border-bottom: 1px solid rgba(201, 168, 76, 0.2);
+  background: #FBF8F2;
+  border-bottom: 1px solid #E3D6C0;
   padding: 14px 20px;
   display: flex;
   align-items: center;
@@ -16,16 +16,16 @@
 
 .brand,
 .admin-brand {
-  font-family: "Bebas Neue", sans-serif;
+  font-family: "Marcellus", sans-serif;
   font-size: 24px;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.12em;
   text-decoration: none;
-  color: #f8f4ee;
+  color: #5B1020;
 }
 
 .brand span,
 .admin-brand span {
-  color: #c9a84c;
+  color: #5B1020;
 }
 
 .nav,
@@ -41,8 +41,8 @@
 .admin-link,
 .admin-btn {
   background: transparent;
-  border: 1px solid rgba(201, 168, 76, 0.35);
-  color: #c9a84c;
+  border: 1px solid rgba(91, 16, 32, 0.22);
+  color: #5B1020;
   border-radius: 8px;
   padding: 9px 14px;
   font-size: 12px;
@@ -56,15 +56,15 @@
 .link-btn:hover,
 .admin-link:hover,
 .admin-btn:hover {
-  background: rgba(201, 168, 76, 0.08);
+  background: rgba(91, 16, 32, 0.05);
 }
 
 /* Current screen highlight */
 .link-btn.nav-active,
 .admin-link.nav-active {
-  background: rgba(201, 168, 76, 0.18);
-  border-color: #c9a84c;
-  color: #e8c97a;
+  background: rgba(91, 16, 32, 0.08);
+  border-color: #5B1020;
+  color: #5B1020;
   font-weight: 600;
   box-shadow: inset 0 0 0 1px rgba(201, 168, 76, 0.25);
 }

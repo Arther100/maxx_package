@@ -1,0 +1,31 @@
+/* MAXX admin — light "luxury editorial" theme (2026-12).
+ * Re-maps the admin's shared colour variables so every admin screen matches the website:
+ * ivory page, white cards, sandalwood borders, maroon accents, temple-gold highlights.
+ * html:root beats the :root blocks inside each page's own <style>. Load after admin-ui.css.
+ */
+html:root {
+  --black: #FBF8F2;          /* page background (was black) */
+  --charcoal: #FFFFFF;       /* cards and panels */
+  --mid: #E3D6C0;            /* borders, dividers */
+  --white: #241419;          /* main text (was white) */
+  --gold: #5B1020;           /* primary accent: buttons, active states */
+  --gold-light: #8A5F14;     /* secondary accent: highlights, numbers */
+  --gold-dark: #3E0A15;
+  --muted: #6B5A55;
+  --dim: rgba(36, 20, 25, 0.68);
+  --green: #0F7B45;
+  --red: #B3261E;
+  --ok: #1E7A44;
+  color-scheme: light;
+}
+body { font-family: 'Mukta Malar', system-ui, sans-serif; }
+::selection { background: rgba(168, 118, 31, 0.25); }
+::-webkit-scrollbar-track { background: #F4ECDD; }
+::-webkit-scrollbar-thumb { background: #D9C7AE; }
+.header, .admin-header { background: rgba(251, 248, 242, 0.96) !important; border-bottom: 1px solid #E3D6C0 !important; }
+input, select, textarea { color-scheme: light; }
+
+/* Phones: long filter rows scroll sideways instead of widening the page */
+.toolbar-row { min-width: 0; max-width: 100%; flex-wrap: wrap; }
+.seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.seg::-webkit-scrollbar { display: none; }

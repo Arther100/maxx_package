@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0A0A0A">
+<meta name="theme-color" content="#FBF8F2">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="../icons/favicon-48.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
@@ -11,8 +11,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex,nofollow">
 <title>Admin Login — MAXX Events</title>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Mukta+Malar:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/admin-ui.css?v=20261116">
+<link rel="stylesheet" href="css/admin-theme.css?v=20261221">
 <style>
 :root {
   --black: #0A0A0A;
@@ -24,19 +25,19 @@
   --muted: #666;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--black);color:var(--white);font-family:'Outfit',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+body{background:var(--black);color:var(--white);font-family:'Mukta Malar',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
 .card{width:100%;max-width:420px;background:var(--charcoal);border:1px solid var(--mid);border-radius:14px;padding:28px}
-.logo{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:.06em;text-align:center;margin-bottom:6px}
+.logo{font-family:'Marcellus',sans-serif;font-size:30px;letter-spacing:.06em;text-align:center;margin-bottom:6px}
 .logo span{color:var(--gold)}
 .subtitle{text-align:center;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;margin-bottom:24px}
 .field{margin-bottom:14px}
 .field label{display:block;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
-.field input{width:100%;background:var(--black);border:1px solid var(--mid);border-radius:8px;padding:12px;color:var(--white);font-family:'Outfit',sans-serif;font-size:14px;outline:none}
+.field input{width:100%;background:var(--black);border:1px solid var(--mid);border-radius:8px;padding:12px;color:var(--white);font-family:'Mukta Malar',sans-serif;font-size:14px;outline:none}
 .field input:focus{border-color:rgba(201,168,76,.45)}
-.btn{width:100%;background:var(--gold);color:var(--black);border:none;border-radius:8px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif}
+.btn{width:100%;background:var(--gold);color:var(--black);border:none;border-radius:8px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Mukta Malar',sans-serif}
 .btn:hover{background:var(--gold-light)}
 .btn:disabled{opacity:.6;cursor:not-allowed}
-.error{display:none;margin-top:12px;background:rgba(255,80,80,.1);border:1px solid rgba(255,80,80,.35);color:#ff8f8f;border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.5}
+.error{display:none;margin-top:12px;background:rgba(255,80,80,.1);border:1px solid rgba(255,80,80,.35);color:#B3261E;border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.5}
 .pw{position:relative}.pw input{padding-right:64px}.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:var(--gold);font-size:12px;font-weight:600;padding:8px 10px;cursor:pointer;border-radius:6px}.pw button:hover{background:rgba(201,168,76,.1)}
 .hint{margin-top:16px;font-size:11px;color:var(--muted);line-height:1.6;text-align:center}
 </style>

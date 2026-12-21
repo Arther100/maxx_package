@@ -4,26 +4,27 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#0A0A0A">
+<meta name="theme-color" content="#FBF8F2">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="../icons/favicon-48.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Assign Event Users — MAXX Admin</title>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Mukta+Malar:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/admin-nav.css">
 <link rel="stylesheet" href="css/admin-ui.css?v=20261116">
+<link rel="stylesheet" href="css/admin-theme.css?v=20261221">
 <style>
 :root{--black:#0A0A0A;--gold:#C9A84C;--gold-light:#E8C97A;--white:#F8F4EE;--charcoal:#1A1A1A;--mid:#2A2A2A;--muted:#666}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--black);color:var(--white);font-family:'Outfit',sans-serif;min-height:100vh}
+body{background:var(--black);color:var(--white);font-family:'Mukta Malar',sans-serif;min-height:100vh}
 .btn-primary{background:var(--gold);color:var(--black);border:none;font-weight:700}
 .btn-primary:hover{background:var(--gold-light)}
-.btn-danger{border-color:rgba(255,80,80,.4);color:#ff8f8f}
+.btn-danger{border-color:rgba(255,80,80,.4);color:#B3261E}
 .btn-sm{padding:6px 10px;font-size:11px}
 .wrap{max-width:900px;margin:0 auto;padding:28px 20px 48px}
-.title{font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:.04em;margin-bottom:6px}
+.title{font-family:'Marcellus',sans-serif;font-size:42px;letter-spacing:.04em;margin-bottom:6px}
 .title span{color:var(--gold)}
 .subtitle{color:var(--muted);font-size:13px;margin-bottom:18px;line-height:1.6}
 .meta{font-size:12px;color:var(--muted);margin-bottom:12px}
@@ -31,17 +32,17 @@ body{background:var(--black);color:var(--white);font-family:'Outfit',sans-serif;
 .panel h2{font-size:12px;color:var(--gold);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px}
 .field{margin-bottom:12px}
 .field label{display:block;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
-.field input,.field select{width:100%;background:var(--black);border:1px solid var(--mid);border-radius:8px;padding:11px 12px;color:var(--white);font-family:'Outfit',sans-serif;font-size:13px;outline:none}
+.field input,.field select{width:100%;background:var(--black);border:1px solid var(--mid);border-radius:8px;padding:11px 12px;color:var(--white);font-family:'Mukta Malar',sans-serif;font-size:13px;outline:none}
 .field input:focus,.field select:focus{border-color:rgba(201,168,76,.45)}
-.error{display:none;background:rgba(255,80,80,.1);border:1px solid rgba(255,80,80,.35);color:#ff8f8f;border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.5;margin-bottom:12px}
-.success{display:none;background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.35);color:#7dffb0;border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.5;margin-bottom:12px}
+.error{display:none;background:rgba(255,80,80,.1);border:1px solid rgba(255,80,80,.35);color:#B3261E;border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.5;margin-bottom:12px}
+.success{display:none;background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.35);color:#1E7A44;border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.5;margin-bottom:12px}
 .muted{color:var(--muted);font-size:12px}
 .list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
 .item{border:1px solid var(--mid);border-radius:10px;padding:12px 14px;background:rgba(0,0,0,.25)}
 .item-title{font-size:14px;font-weight:600;margin-bottom:6px}
 .item-sub{font-size:12px;color:var(--muted)}
 .row{display:flex;justify-content:space-between;gap:10px;align-items:center}
-.tag{display:inline-block;font-size:10px;padding:3px 8px;border-radius:999px;border:1px solid rgba(201,168,76,.3);color:rgba(248,244,238,.85)}
+.tag{display:inline-block;font-size:10px;padding:3px 8px;border-radius:999px;border:1px solid rgba(201,168,76,.3);color:rgba(36, 20, 25,.85)}
 </style>
 </head>
 <body>

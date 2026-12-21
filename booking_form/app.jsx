@@ -1,9 +1,9 @@
 /* Source for app.js. Edit this file, then run: npm run build:form */
 const { useState, useRef } = React;
 
-const GOLD = "#C9A84C";
-const NAVY = "#0d1b4b";
-const NAVY2 = "#111d45";
+const GOLD = "#E0BE7A"; // light temple gold: used on maroon
+const NAVY = "#5B1020";
+const NAVY2 = "#3E0A15";
 const WA_NUMBER = "918778667396";
 const SHEETS_URL = "https://script.google.com/macros/s/AKfycbxRPtvhaNhVA3w24b3lu2cf4dVxij_GxPCByX737xrulo1xyec2x9ntyRiZjSLMHcy4/exec";
 const VEG_MENUS = window.VEG_MENUS || {};
@@ -248,7 +248,7 @@ const steps = ["Event", "Details", "Venue", "Services", "Menu", "Review"];
 
 const labelStyle = {
   display:"block", fontSize:10.5, fontWeight:700,
-  color:NAVY, textTransform:"uppercase",
+  color:NAVY,
   letterSpacing:"0.1em", marginBottom:7
 };
 
@@ -256,8 +256,8 @@ function StepTitle({ icon, title, sub }) {
   return (
     <div style={{ marginBottom:18 }}>
       <div style={{ fontSize:26, marginBottom:3 }}>{icon}</div>
-      <div style={{ fontFamily:"Georgia,serif", fontSize:19, fontWeight:700, color:NAVY, marginBottom:2 }}>{title}</div>
-      <div style={{ fontSize:12, color:"#5a5f73" }}>{sub}</div>
+      <div style={{ fontFamily:"Marcellus,Georgia,serif", fontWeight:400, fontSize:22, color:NAVY, marginBottom:2 }}>{title}</div>
+      <div style={{ fontSize:12, color:"#6B5A55" }}>{sub}</div>
     </div>
   );
 }
@@ -268,7 +268,7 @@ function Field({ label, value, onChange, placeholder, type="text", error, inputM
       <label style={labelStyle}>{label}</label>
       <input type={type} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
         inputMode={inputMode} autoComplete={autoComplete} aria-invalid={error ? "true" : undefined}
-        style={{ width:"100%", border:`1.5px solid ${error ? "#d93025" : "#dde2f0"}`, borderRadius:8, padding:"10px 12px", fontSize:13, color:NAVY, outline:"none", fontFamily:"inherit", boxSizing:"border-box", background:"#fff" }} />
+        style={{ width:"100%", border:`1.5px solid ${error ? "#d93025" : "#E3D6C0"}`, borderRadius:8, padding:"10px 12px", fontSize:13, color:NAVY, outline:"none", fontFamily:"inherit", boxSizing:"border-box", background:"#fff" }} />
       {error && <div role="alert" style={{ color:"#d93025", fontSize:11, marginTop:4 }}>{error}</div>}
     </div>
   );
@@ -277,7 +277,7 @@ function Field({ label, value, onChange, placeholder, type="text", error, inputM
 function RadioPill({ label, selected, onClick, small }) {
   return (
     <button onClick={onClick}
-      style={{ background:selected ? NAVY:"#fff", color:selected ? "#fff":"#334", border:`1.5px solid ${selected ? GOLD:"#dde2f0"}`, borderRadius:20, padding:small ? "5px 11px":"8px 14px", fontSize:small ? 11:12, fontWeight:selected ? 700:400, cursor:"pointer", transition:"all 0.15s" }}>
+      style={{ background:selected ? NAVY:"#fff", color:selected ? "#fff":"#241419", border:`1.5px solid ${selected ? GOLD:"#E3D6C0"}`, borderRadius:20, padding:small ? "5px 11px":"8px 14px", fontSize:small ? 11:12, fontWeight:selected ? 700:400, cursor:"pointer", transition:"all 0.15s" }}>
       {selected && <span style={{ color:GOLD, marginRight:4, fontSize:9 }}>✓</span>}
       {label}
     </button>
@@ -286,8 +286,8 @@ function RadioPill({ label, selected, onClick, small }) {
 
 function ReviewCard({ label, children }) {
   return (
-    <div style={{ border:"1.5px solid #dde2f0", borderRadius:10, marginBottom:12, overflow:"hidden" }}>
-      <div style={{ background:NAVY, padding:"7px 14px", fontSize:10.5, fontWeight:700, color:GOLD, letterSpacing:"0.1em", textTransform:"uppercase" }}>{label}</div>
+    <div style={{ border:"1.5px solid #E3D6C0", borderRadius:10, marginBottom:12, overflow:"hidden" }}>
+      <div style={{ background:NAVY, padding:"7px 14px", fontSize:10.5, fontWeight:700, color:GOLD, letterSpacing:"0.1em" }}>{label}</div>
       <div style={{ padding:"11px 14px", background:"#fff" }}>{children}</div>
     </div>
   );
@@ -296,7 +296,7 @@ function ReviewCard({ label, children }) {
 function ReviewRow({ k, v }) {
   return (
     <div style={{ display:"flex", justifyContent:"space-between", fontSize:12, marginBottom:5, gap:10 }}>
-      <span style={{ color:"#5a5f73", flexShrink:0 }}>{k}</span>
+      <span style={{ color:"#6B5A55", flexShrink:0 }}>{k}</span>
       <span style={{ color:NAVY, fontWeight:600, textAlign:"right" }}>{v}</span>
     </div>
   );
@@ -306,7 +306,7 @@ function MenuCard({ menu, selected, onToggle }) {
   const [open, setOpen] = useState(false);
   return (
     <div style={{
-      border:`1.5px solid ${selected ? GOLD : "#dde2f0"}`,
+      border:`1.5px solid ${selected ? GOLD : "#E3D6C0"}`,
       borderRadius:10,
       background: selected ? "rgba(201,168,76,.06)" : "#fff",
     }}>
@@ -314,21 +314,21 @@ function MenuCard({ menu, selected, onToggle }) {
         <div role="button" tabIndex={0} onClick={onToggle}
           onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onToggle(); } }}
           style={{ flex:"1 1 auto", minWidth:0, cursor:"pointer", textAlign:"left" }}>
-          <div style={{ fontSize:13, fontWeight:700, color: selected ? NAVY : "#334", lineHeight:1.35 }}>
+          <div style={{ fontSize:13, fontWeight:700, color: selected ? NAVY : "#241419", lineHeight:1.35 }}>
             {selected && <span style={{ color:GOLD, marginRight:6 }}>✓</span>}
             {menu.name}
           </div>
-          <div style={{ fontSize:11, color:"#5a5f73", marginTop:2 }}>{(menu.items || []).length} items</div>
+          <div style={{ fontSize:11, color:"#6B5A55", marginTop:2 }}>{(menu.items || []).length} items</div>
         </div>
         <button type="button" onClick={() => setOpen(o => !o)}
-          style={{ flexShrink:0, background:"#f0f3fa", border:"none", borderRadius:6, padding:"6px 10px", fontSize:11, color:NAVY, cursor:"pointer", fontFamily:"inherit" }}>
+          style={{ flexShrink:0, background:"#F4ECDD", border:"none", borderRadius:6, padding:"6px 10px", fontSize:11, color:NAVY, cursor:"pointer", fontFamily:"inherit" }}>
           {open ? "Hide" : "View"}
         </button>
       </div>
       {open && (
-        <ul style={{ listStyle:"none", margin:0, padding:"0 12px 12px 12px", borderTop:"1px solid #eef1f8" }}>
+        <ul style={{ listStyle:"none", margin:0, padding:"0 12px 12px 12px", borderTop:"1px solid #F4ECDD" }}>
           {menu.items.map(item => (
-            <li key={item} style={{ fontSize:11, color:"#556", padding:"4px 0", lineHeight:1.45, borderBottom:"1px solid #f4f6fb" }}>{item}</li>
+            <li key={item} style={{ fontSize:11, color:"#6B5A55", padding:"4px 0", lineHeight:1.45, borderBottom:"1px solid #FBF8F2" }}>{item}</li>
           ))}
         </ul>
       )}
@@ -599,26 +599,26 @@ function App() {
 
   if (submitted) {
     return (
-      <div style={{ minHeight:"100vh", background:"#f0f3fa", display:"flex", alignItems:"center", justifyContent:"center", padding:20 }}>
+      <div style={{ minHeight:"100vh", background:"#F4ECDD", display:"flex", alignItems:"center", justifyContent:"center", padding:20 }}>
         <div style={{ background:"#fff", borderRadius:16, padding:36, textAlign:"center", maxWidth:380, width:"100%", boxShadow:"0 8px 40px rgba(13,27,75,0.12)" }}>
           <div style={{ fontSize:52, marginBottom:10 }}>🎉</div>
-          <div style={{ fontFamily:"Georgia,serif", fontSize:22, fontWeight:700, color:NAVY, marginBottom:8 }}>Request Confirmed!</div>
-          <p style={{ color:"#556", fontSize:13, lineHeight:1.8, marginBottom:16 }}>
+          <div style={{ fontFamily:"Marcellus,Georgia,serif", fontWeight:400, fontSize:26, color:NAVY, marginBottom:8 }}>Request Confirmed!</div>
+          <p style={{ color:"#6B5A55", fontSize:13, lineHeight:1.8, marginBottom:16 }}>
             Your request is confirmed with MAXX Events. If WhatsApp did not open, tap the button below and press <strong>Send</strong> to share the details with us too. We'll reply with your personalised package price soon!
           </p>
           {waUrl && (
             <a href={waUrl} target="_blank" rel="noopener noreferrer"
-              style={{ display:"block", background:"#25D366", color:"#fff", textDecoration:"none", borderRadius:10, padding:"12px 16px", fontWeight:800, fontSize:14, marginBottom:16 }}>
+              style={{ display:"block", background:"#0F7B45", color:"#fff", textDecoration:"none", borderRadius:10, padding:"12px 16px", fontWeight:800, fontSize:14, marginBottom:16 }}>
               Open WhatsApp
             </a>
           )}
           <div style={{ background:"#fffbf0", border:`1.5px solid ${GOLD}`, borderRadius:10, padding:"12px 16px", marginBottom:16 }}>
-            <div style={{ fontSize:11, color:GOLD, fontWeight:700, textTransform:"uppercase", letterSpacing:"0.12em", marginBottom:4 }}>Your Quote Reference</div>
+            <div style={{ fontSize:11, color:GOLD, fontWeight:700, letterSpacing:"0.12em", marginBottom:4 }}>Your Quote Reference</div>
             <div style={{ fontSize:20, fontWeight:800, color:NAVY, letterSpacing:"0.08em" }}>{form.quoteCode}</div>
-            <div style={{ fontSize:11, color:"#5a5f73", marginTop:3 }}>Share this code when contacting us</div>
+            <div style={{ fontSize:11, color:"#6B5A55", marginTop:3 }}>Share this code when contacting us</div>
           </div>
-          <div style={{ background:"#f0f3fa", borderRadius:10, padding:"12px 16px", marginBottom:20 }}>
-            <div style={{ fontSize:11, color:GOLD, fontWeight:700, textTransform:"uppercase", letterSpacing:"0.12em", marginBottom:3 }}>Direct Contact</div>
+          <div style={{ background:"#F4ECDD", borderRadius:10, padding:"12px 16px", marginBottom:20 }}>
+            <div style={{ fontSize:11, color:GOLD, fontWeight:700, letterSpacing:"0.12em", marginBottom:3 }}>Direct Contact</div>
             <div style={{ fontSize:15, fontWeight:700, color:NAVY }}>📱 +91 87786 67396</div>
           </div>
           <button onClick={() => { setSubmitted(false); setSaveError(""); setWaUrl(""); setStep(0); setMenuTab("breakfast"); setCateringTab("veg"); setForm({ name:"",phone:"",personName:"",date:"",location:"",budget:"",venueType:"",venueNote:"",eventType:"",selected:{},vegMenus:emptyVegMenus(),nonVegCount:"",vegCount:"",notes:"",customBudget:"",quoteCode:"" }); }}
@@ -631,7 +631,7 @@ function App() {
   }
 
   return (
-    <div style={{ minHeight:"100vh", background:"#f0f3fa", fontFamily:"'Inter',Arial,sans-serif" }}>
+    <div style={{ minHeight:"100vh", background:"#F4ECDD", fontFamily:"'Mukta Malar',system-ui,sans-serif" }}>
 
       {/* PROGRESS */}
       <div style={{ background:NAVY2, padding:"10px 16px 0" }}>
@@ -641,14 +641,14 @@ function App() {
               <div style={{
                 width:24, height:24, borderRadius:"50%",
                 background: i < step ? GOLD : i === step ? "#fff" : "rgba(255,255,255,0.1)",
-                color: i < step ? NAVY : i === step ? NAVY : "#556",
+                color: i < step ? NAVY : i === step ? NAVY : "#6B5A55",
                 display:"flex", alignItems:"center", justifyContent:"center",
                 fontSize:11, fontWeight:800, marginBottom:3,
                 border: i === step ? `2px solid ${GOLD}` : "2px solid transparent",
               }}>
                 {i < step ? "✓" : i + 1}
               </div>
-              <div style={{ fontSize:11, color: i <= step ? GOLD : "#9aa3c0", fontWeight: i === step ? 700 : 400, textAlign:"center" }}>{s}</div>
+              <div style={{ fontSize:11, color: i <= step ? GOLD : "#EBD9C2", fontWeight: i === step ? 700 : 400, textAlign:"center" }}>{s}</div>
             </div>
           ))}
         </div>
@@ -666,10 +666,10 @@ function App() {
             <div style={{ display:"flex", flexDirection:"column", gap:9 }}>
               {EVENT_TYPES.map(e => (
                 <button key={e.id} onClick={() => setEventType(e.id)}
-                  style={{ background:form.eventType===e.id ? NAVY:"#fff", color:form.eventType===e.id ? "#fff":NAVY, border:`2px solid ${form.eventType===e.id ? GOLD:"#dde2f0"}`, borderRadius:10, padding:"12px 16px", fontSize:13, fontWeight:600, cursor:"pointer", textAlign:"left", display:"flex", alignItems:"center", justifyContent:"space-between", transition:"all 0.2s" }}>
+                  style={{ background:form.eventType===e.id ? NAVY:"#fff", color:form.eventType===e.id ? "#fff":NAVY, border:`2px solid ${form.eventType===e.id ? GOLD:"#E3D6C0"}`, borderRadius:10, padding:"12px 16px", fontSize:13, fontWeight:600, cursor:"pointer", textAlign:"left", display:"flex", alignItems:"center", justifyContent:"space-between", transition:"all 0.2s" }}>
                   <div>
                     <div>{e.label}</div>
-                    <div style={{ fontSize:11, color:form.eventType===e.id ? "#aabbdd":"#5a5f73", marginTop:2, fontWeight:400 }}>{e.sub}</div>
+                    <div style={{ fontSize:11, color:form.eventType===e.id ? "#EBD9C2":"#6B5A55", marginTop:2, fontWeight:400 }}>{e.sub}</div>
                   </div>
                   {form.eventType===e.id && <span style={{ color:GOLD, fontSize:18 }}>✓</span>}
                 </button>
@@ -687,7 +687,7 @@ function App() {
             <Field label="Bride / Groom / Girl's Name" value={form.personName} onChange={v => set("personName",v)} placeholder="Name of the person being celebrated" />
             <Field label="Event Date *" value={form.date} onChange={v => set("date",v)} type="date" />
             <Field label="Event City / Location *" value={form.location} onChange={v => set("location",v)} placeholder="e.g. Chengalpet, Chennai" />
-            <p style={{ fontSize:11, color:"#5a5f73", lineHeight:1.6, margin:"2px 0 10px" }}>By continuing, you agree that MAXX Events may contact you on this number about your enquiry.</p>
+            <p style={{ fontSize:11, color:"#6B5A55", lineHeight:1.6, margin:"2px 0 10px" }}>By continuing, you agree that MAXX Events may contact you on this number about your enquiry.</p>
             <div style={{ marginBottom:6 }}>
               <label style={labelStyle}>Budget Range *</label>
               {form.eventType === "haldi" && (
@@ -710,10 +710,10 @@ function App() {
                       value={form.customBudget}
                       onChange={e => set("customBudget", e.target.value)}
                       placeholder="e.g. 18,00,000"
-                      style={{ flex:1, border:"1.5px solid #C9A84C", borderRadius:8, padding:"10px 12px", fontSize:13, color:NAVY, outline:"none", fontFamily:"inherit", background:"#fffdf5" }}
+                      style={{ flex:1, border:"1.5px solid #A8761F", borderRadius:8, padding:"10px 12px", fontSize:13, color:NAVY, outline:"none", fontFamily:"inherit", background:"#fffdf5" }}
                     />
                   </div>
-                  <div style={{ fontSize:11, color:"#5a5f73", marginTop:4 }}>We'll plan a custom package matching your vision</div>
+                  <div style={{ fontSize:11, color:"#6B5A55", marginTop:4 }}>We'll plan a custom package matching your vision</div>
                 </div>
               )}
             </div>
@@ -727,10 +727,10 @@ function App() {
             <div style={{ display:"flex", flexDirection:"column", gap:9 }}>
               {VENUE_TYPES.map(v => (
                 <button key={v.id} onClick={() => set("venueType",v.id)}
-                  style={{ background:form.venueType===v.id ? NAVY:"#fff", color:form.venueType===v.id ? "#fff":NAVY, border:`2px solid ${form.venueType===v.id ? GOLD:"#dde2f0"}`, borderRadius:10, padding:"12px 16px", fontSize:13, fontWeight:600, cursor:"pointer", textAlign:"left", display:"flex", alignItems:"center", justifyContent:"space-between", transition:"all 0.2s" }}>
+                  style={{ background:form.venueType===v.id ? NAVY:"#fff", color:form.venueType===v.id ? "#fff":NAVY, border:`2px solid ${form.venueType===v.id ? GOLD:"#E3D6C0"}`, borderRadius:10, padding:"12px 16px", fontSize:13, fontWeight:600, cursor:"pointer", textAlign:"left", display:"flex", alignItems:"center", justifyContent:"space-between", transition:"all 0.2s" }}>
                   <div>
                     <div>{v.label}</div>
-                    <div style={{ fontSize:11, color:form.venueType===v.id ? "#aabbdd":"#5a5f73", marginTop:2, fontWeight:400 }}>{v.sub}</div>
+                    <div style={{ fontSize:11, color:form.venueType===v.id ? "#EBD9C2":"#6B5A55", marginTop:2, fontWeight:400 }}>{v.sub}</div>
                   </div>
                   {form.venueType===v.id && <span style={{ color:GOLD, fontSize:18 }}>✓</span>}
                 </button>
@@ -740,7 +740,7 @@ function App() {
               <label style={labelStyle}>Venue Name (optional)</label>
               <input value={form.venueNote} onChange={e => set("venueNote",e.target.value)}
                 placeholder="e.g. Sri Murugan Kalyana Mandapam"
-                style={{ width:"100%", border:"1.5px solid #dde2f0", borderRadius:8, padding:"10px 12px", fontSize:13, color:NAVY, outline:"none", fontFamily:"inherit", boxSizing:"border-box", background:"#fff" }} />
+                style={{ width:"100%", border:"1.5px solid #E3D6C0", borderRadius:8, padding:"10px 12px", fontSize:13, color:NAVY, outline:"none", fontFamily:"inherit", boxSizing:"border-box", background:"#fff" }} />
             </div>
           </div>
         )}
@@ -753,7 +753,7 @@ function App() {
               <span style={{ fontSize:12, color:GOLD, fontWeight:700 }}>
                 {EVENT_TYPES.find(e => e.id===form.eventType)?.label}
               </span>
-              <span style={{ fontSize:11, color:"#9aa3c0" }}>— showing relevant services only</span>
+              <span style={{ fontSize:11, color:"#EBD9C2" }}>— showing relevant services only</span>
             </div>
             {totalSelected > 0 && (
               <div style={{ background:"#e8f4e8", border:"1px solid #b8ddb8", borderRadius:8, padding:"8px 14px", marginBottom:14, fontSize:12, color:"#2e7d32", fontWeight:600 }}>
@@ -770,7 +770,7 @@ function App() {
                     const sel = isSelected(cat, item);
                     return (
                       <button key={item} onClick={() => toggleService(cat, item)}
-                        style={{ background:sel ? NAVY:"#fff", color:sel ? "#fff":"#334", border:`1.5px solid ${sel ? GOLD:"#dde2f0"}`, borderRadius:20, padding:"6px 12px", fontSize:11, fontWeight:sel ? 600:400, cursor:"pointer", transition:"all 0.15s", display:"flex", alignItems:"center", gap:5 }}>
+                        style={{ background:sel ? NAVY:"#fff", color:sel ? "#fff":"#241419", border:`1.5px solid ${sel ? GOLD:"#E3D6C0"}`, borderRadius:20, padding:"6px 12px", fontSize:11, fontWeight:sel ? 600:400, cursor:"pointer", transition:"all 0.15s", display:"flex", alignItems:"center", gap:5 }}>
                         {sel && <span style={{ color:GOLD, fontSize:9 }}>✓</span>}
                         {item}
                       </button>
@@ -794,17 +794,17 @@ function App() {
             <label style={labelStyle}>Catering Type *</label>
             <div style={{ display:"flex", gap:6, marginBottom:14 }}>
               <button type="button" onClick={() => setCateringTab("veg")}
-                style={{ flex:1, background:cateringTab==="veg" ? NAVY:"#fff", color:cateringTab==="veg" ? "#fff":NAVY, border:`2px solid ${cateringTab==="veg" ? GOLD : hasVeg ? GOLD : "#dde2f0"}`, borderRadius:10, padding:"12px 10px", fontSize:12, fontWeight:600, cursor:"pointer", fontFamily:"inherit" }}>
+                style={{ flex:1, background:cateringTab==="veg" ? NAVY:"#fff", color:cateringTab==="veg" ? "#fff":NAVY, border:`2px solid ${cateringTab==="veg" ? GOLD : hasVeg ? GOLD : "#E3D6C0"}`, borderRadius:10, padding:"12px 10px", fontSize:12, fontWeight:600, cursor:"pointer", fontFamily:"inherit" }}>
                 🥦 Veg {hasVeg && <span style={{ color:cateringTab==="veg" ? GOLD : "#2e7d32", marginLeft:4 }}>✓</span>}
               </button>
               <button type="button" onClick={() => setCateringTab("nonveg")}
-                style={{ flex:1, background:cateringTab==="nonveg" ? NAVY:"#fff", color:cateringTab==="nonveg" ? "#fff":NAVY, border:`2px solid ${cateringTab==="nonveg" ? GOLD : hasNonVeg ? GOLD : "#dde2f0"}`, borderRadius:10, padding:"12px 10px", fontSize:12, fontWeight:600, cursor:"pointer", fontFamily:"inherit" }}>
+                style={{ flex:1, background:cateringTab==="nonveg" ? NAVY:"#fff", color:cateringTab==="nonveg" ? "#fff":NAVY, border:`2px solid ${cateringTab==="nonveg" ? GOLD : hasNonVeg ? GOLD : "#E3D6C0"}`, borderRadius:10, padding:"12px 10px", fontSize:12, fontWeight:600, cursor:"pointer", fontFamily:"inherit" }}>
                 🍖 Non-Veg {hasNonVeg && <span style={{ color:cateringTab==="nonveg" ? GOLD : "#2e7d32", marginLeft:4 }}>✓</span>}
               </button>
             </div>
 
             {cateringTab === "veg" && hasNonVeg && (
-              <div style={{ background:"#f0f3fa", border:"1px solid #dde2f0", borderRadius:8, padding:"8px 12px", marginBottom:12, fontSize:11, color:"#556" }}>
+              <div style={{ background:"#F4ECDD", border:"1px solid #E3D6C0", borderRadius:8, padding:"8px 12px", marginBottom:12, fontSize:11, color:"#6B5A55" }}>
                 🍖 Non-veg saved: <strong>{form.nonVegCount}</strong> guests — switch to Non-Veg tab to edit
               </div>
             )}
@@ -826,7 +826,7 @@ function App() {
                 <div style={{ display:"flex", gap:6, marginBottom:12, flexWrap:"wrap" }}>
                   {MENU_CATEGORIES.map(cat => (
                     <button key={cat.id} type="button" onClick={() => setMenuTab(cat.id)}
-                      style={{ background:menuTab===cat.id ? NAVY:"#fff", color:menuTab===cat.id ? "#fff":NAVY, border:`1.5px solid ${menuTab===cat.id ? GOLD:"#dde2f0"}`, borderRadius:20, padding:"7px 14px", fontSize:11, fontWeight:menuTab===cat.id ? 700:500, cursor:"pointer", fontFamily:"inherit" }}>
+                      style={{ background:menuTab===cat.id ? NAVY:"#fff", color:menuTab===cat.id ? "#fff":NAVY, border:`1.5px solid ${menuTab===cat.id ? GOLD:"#E3D6C0"}`, borderRadius:20, padding:"7px 14px", fontSize:11, fontWeight:menuTab===cat.id ? 700:500, cursor:"pointer", fontFamily:"inherit" }}>
                       {cat.icon} {cat.label}
                       {(form.vegMenus[cat.id] || []).length > 0 && (
                         <span style={{ marginLeft:5, color:menuTab===cat.id ? GOLD : NAVY }}>({(form.vegMenus[cat.id] || []).length})</span>
@@ -863,7 +863,7 @@ function App() {
                 <div style={{ display:"flex", flexWrap:"wrap", gap:7, marginBottom:10 }}>
                   {FOOD_COUNTS.map(c => <RadioPill key={"nv"+c} label={c} selected={form.nonVegCount===c} onClick={() => set("nonVegCount",c)} small />)}
                 </div>
-                <div style={{ background:"#f0f3fa", border:"1px solid #dde2f0", borderRadius:8, padding:"10px 12px", fontSize:11, color:"#556", lineHeight:1.6 }}>
+                <div style={{ background:"#F4ECDD", border:"1px solid #E3D6C0", borderRadius:8, padding:"10px 12px", fontSize:11, color:"#6B5A55", lineHeight:1.6 }}>
                   Non-veg menu combos will be shared by the MAXX team on WhatsApp after your enquiry.
                 </div>
               </div>
@@ -876,7 +876,7 @@ function App() {
             )}
 
             {!hasVeg && !hasNonVeg && (
-              <div style={{ fontSize:12, color:"#5a5f73", textAlign:"center", padding:"8px 0 12px" }}>
+              <div style={{ fontSize:12, color:"#6B5A55", textAlign:"center", padding:"8px 0 12px" }}>
                 Fill in at least one tab — veg, non-veg, or both
               </div>
             )}
@@ -885,7 +885,7 @@ function App() {
               <label style={labelStyle}>Special Requirements / Notes</label>
               <textarea value={form.notes} onChange={e => set("notes",e.target.value)}
                 placeholder="e.g. Jain food, no onion garlic, specific meal timing..."
-                style={{ width:"100%", border:"1.5px solid #dde2f0", borderRadius:8, padding:"10px 12px", fontSize:13, color:NAVY, minHeight:70, resize:"vertical", outline:"none", fontFamily:"inherit", boxSizing:"border-box" }} />
+                style={{ width:"100%", border:"1.5px solid #E3D6C0", borderRadius:8, padding:"10px 12px", fontSize:13, color:NAVY, minHeight:70, resize:"vertical", outline:"none", fontFamily:"inherit", boxSizing:"border-box" }} />
             </div>
           </div>
         )}
@@ -911,7 +911,7 @@ function App() {
               {Object.entries(form.selected).filter(([,items]) => items.length>0).map(([cat, items]) => (
                 <div key={cat} style={{ marginBottom:9 }}>
                   <div style={{ fontSize:11, fontWeight:700, color:NAVY, marginBottom:3 }}>{cat}</div>
-                  {items.map(i => <div key={i} style={{ fontSize:11, color:"#445", paddingLeft:10, lineHeight:1.75 }}>• {i}</div>)}
+                  {items.map(i => <div key={i} style={{ fontSize:11, color:"#6B5A55", paddingLeft:10, lineHeight:1.75 }}>• {i}</div>)}
                 </div>
               ))}
             </ReviewCard>
@@ -950,7 +950,7 @@ function App() {
               </div>
             )}
             <button onClick={() => buildWhatsApp(false)} disabled={saving}
-              style={{ width:"100%", background:"#25D366", border:"none", borderRadius:12, padding:"16px 20px", fontSize:15, fontWeight:800, color:"#fff", cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", gap:10, boxShadow:"0 4px 16px rgba(37,211,102,0.35)", opacity: saving ? 0.7 : 1 }}>
+              style={{ width:"100%", background:"#0F7B45", border:"none", borderRadius:12, padding:"16px 20px", fontSize:15, fontWeight:800, color:"#fff", cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", gap:10, boxShadow:"0 4px 16px rgba(37,211,102,0.35)", opacity: saving ? 0.7 : 1 }}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
               {saving ? "Saving your request…" : "Confirm My Request"}
             </button>
@@ -967,14 +967,14 @@ function App() {
           )}
           {step < steps.length-1 && (
             <button aria-disabled={!canNext()} onClick={() => { if (canNext()) { if (step >= 1) saveDraft(step + 2); setStep(s => s+1); } }}
-              style={{ flex:2, background:canNext() ? NAVY:"#c8cfe0", color:canNext() ? "#fff":"#99a", border:"none", borderRadius:10, padding:"12px", fontSize:14, fontWeight:700, cursor:canNext() ? "pointer":"not-allowed", transition:"all 0.2s" }}>
+              style={{ flex:2, background:canNext() ? NAVY:"#D9C7AE", color:canNext() ? "#fff":"#6B5A55", border:"none", borderRadius:10, padding:"12px", fontSize:14, fontWeight:700, cursor:canNext() ? "pointer":"not-allowed", transition:"all 0.2s" }}>
               Continue →
             </button>
           )}
         </div>
 
         <div style={{ textAlign:"center", marginTop:22, paddingBottom:24 }}>
-          <div style={{ fontSize:11, color:"#5a5f73", letterSpacing:"0.12em", textTransform:"uppercase" }}>
+          <div style={{ fontSize:11, color:"#6B5A55", letterSpacing:"0.12em" }}>
             MAXX Events &nbsp;·&nbsp; +91 87786 67396
           </div>
         </div>
