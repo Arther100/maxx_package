@@ -90,6 +90,21 @@
   function install() {
     if (window.MaxxAuth) {
       wrap(window.MaxxAuth, 'getMe');
+      // Page switches: reuse the signed-in profile for 10 minutes instead of waiting on the network
+      // every time. It refreshes in the background, and sign-out wipes it.
+      var getMeNet = window.MaxxAuth.getMe;
+      if (!getMeNet.__maxxFresh) {
+        var fresh = async function () {
+          var hit = load('getMe');
+          if (hit && Date.now() - hit.t < 10 * 60 * 1000 && hit.data && hit.data.role) {
+            getMeNet().catch(function () {});
+            return hit.data;
+          }
+          return getMeNet();
+        };
+        fresh.__maxxFresh = true; fresh.__maxxCached = true;
+        window.MaxxAuth.getMe = fresh;
+      }
       var so = window.MaxxAuth.signOut;
       if (so && !so.__maxxClear) {
         window.MaxxAuth.signOut = async function () { clear(); return so.apply(this, arguments); };

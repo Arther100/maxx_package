@@ -29,3 +29,14 @@ input, select, textarea { color-scheme: light; }
 .toolbar-row { min-width: 0; max-width: 100%; flex-wrap: wrap; }
 .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .seg::-webkit-scrollbar { display: none; }
+
+/* Smooth page-to-page switch (Chrome, Edge, Safari 18+). The header stays put; content fades. */
+@view-transition { navigation: auto; }
+.header, .admin-header { view-transition-name: admin-header; }
+::view-transition-old(root) { animation: 120ms ease-out both maxx-fade-out; }
+::view-transition-new(root) { animation: 160ms ease-in both maxx-fade-in; }
+@keyframes maxx-fade-out { to { opacity: 0; } }
+@keyframes maxx-fade-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}
