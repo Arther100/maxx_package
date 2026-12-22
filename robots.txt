@@ -2,4 +2,4 @@ User-agent: *
 Disallow: /admin/
 Disallow: /bookers-details.html
 Disallow: /manual-entry.html
-Sitemap: https://arther100.github.io/maxx_package/sitemap.xml
+Sitemap: https://maxxeventsplanners.in/sitemap.xml
