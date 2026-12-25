@@ -14,7 +14,13 @@ async function fillToExtras(page, { event = /Wedding \/ Reception/, venue = /Mar
   await page.getByRole('button', { name: venue }).click();
   await page.getByRole('button', { name: /^₹/ }).first().click();
   await next.click();
-  await expect(page.getByRole('heading', { name: 'Anything else?' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Services and food' })).toBeVisible();
+}
+
+// Services and food are required: pick one service and "Not needed" for food.
+async function pickMinimumExtras(page) {
+  await page.locator('[aria-pressed]').filter({ visible: true }).nth(0).click();
+  await page.getByRole('button', { name: 'Not needed', exact: true }).click();
 }
 
 test('customer can book in 5 steps, picking food and a service', async ({ page }) => {
@@ -27,10 +33,8 @@ test('customer can book in 5 steps, picking food and a service', async ({ page }
   await page.goto('/booking_form/');
   await expect(page.getByText('Step 1 of 5')).toBeVisible();
   await fillToExtras(page);
-  await page.getByRole('button', { name: /^Services/ }).click();
   await page.locator('[aria-pressed]').filter({ visible: true }).nth(0).click();
   await expect(page.getByText(/1 selected/)).toBeVisible();
-  await page.getByRole('button', { name: /^Food and catering/ }).click();
   await page.getByRole('button', { name: 'Non-Veg', exact: true }).click();
   await page.getByRole('button', { name: '300 – 400', exact: true }).last().click();
   await page.getByRole('button', { name: /^Continue$/ }).click();
@@ -48,14 +52,19 @@ test('customer can book in 5 steps, picking food and a service', async ({ page }
   expect(errors).toEqual([]);
 });
 
-test('services and food are optional: the customer can skip straight to confirm', async ({ page }) => {
-  await blockLiveServices(page, { onRpc: (n) => n === 'create_public_lead' ? { id: 'x', quote_code: 'MX-SKIP', status: 'New' } : { quote_code: 'D', token: 't' } });
+test('services and food are required: no skip, and Continue explains what is missing', async ({ page }) => {
+  await blockLiveServices(page, { onRpc: () => ({ quote_code: 'D', token: 't' }) });
   await page.goto('/booking_form/');
   await fillToExtras(page, { event: /Birthday/, venue: /Own Venue/ });
-  await page.getByRole('button', { name: /Skip, I'll discuss on a call/ }).click();
-  await expect(page.getByText('Suggest for me')).toBeVisible();
-  await page.getByRole('button', { name: /Confirm My Request/ }).click();
-  await expect(page.getByText('MX-SKIP')).toBeVisible({ timeout: 15000 });
+  const next = page.getByRole('button', { name: /^Continue$/ });
+  await expect(page.getByRole('button', { name: /Skip/ })).toHaveCount(0);
+  await expect(next).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.getByText('Pick at least one service.')).toBeVisible();
+  await page.locator('[aria-pressed]').filter({ visible: true }).nth(0).click();
+  await expect(page.getByText(/Choose a food option/)).toBeVisible();
+  await expect(next).toHaveAttribute('aria-disabled', 'true');
+  await page.getByRole('button', { name: 'Not needed', exact: true }).click();
+  await expect(next).toHaveAttribute('aria-disabled', 'false');
 });
 
 test('Continue explains what is missing until required details are filled', async ({ page }) => {
@@ -75,7 +84,7 @@ test('choosing veg food requires a guest count', async ({ page }) => {
   await blockLiveServices(page, { onRpc: () => ({ quote_code: 'D', token: 't' }) });
   await page.goto('/booking_form/');
   await fillToExtras(page);
-  await page.getByRole('button', { name: /^Food and catering/ }).click();
+  await page.locator('[aria-pressed]').filter({ visible: true }).nth(0).click();
   await page.getByRole('button', { name: 'Veg', exact: true }).click();
   await expect(page.getByRole('button', { name: /^Continue$/ })).toHaveAttribute('aria-disabled', 'true');
   await page.getByRole('button', { name: '100 – 150', exact: true }).first().click();
@@ -86,7 +95,8 @@ test('Edit on the confirm page jumps back to that step', async ({ page }) => {
   await blockLiveServices(page, { onRpc: () => ({ quote_code: 'D', token: 't' }) });
   await page.goto('/booking_form/');
   await fillToExtras(page);
-  await page.getByRole('button', { name: /Skip, I'll discuss on a call/ }).click();
+  await pickMinimumExtras(page);
+  await page.getByRole('button', { name: /^Continue$/ }).click();
   await page.getByRole('button', { name: 'Edit' }).nth(1).click();
   await expect(page.getByText('Step 2 of 5')).toBeVisible();
   await expect(page.getByPlaceholder('Full name')).toHaveValue('Test Customer');
@@ -98,7 +108,8 @@ test('if saving fails, the customer sees a clear error and a WhatsApp fallback',
     r.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"db down"}' }));
   await page.goto('/booking_form/');
   await fillToExtras(page, { event: /Birthday/, venue: /Own Venue/ });
-  await page.getByRole('button', { name: /Skip, I'll discuss on a call/ }).click();
+  await pickMinimumExtras(page);
+  await page.getByRole('button', { name: /^Continue$/ }).click();
   await page.getByRole('button', { name: /Confirm My Request/ }).click();
   await expect(page.getByText(/could not save your request/i)).toBeVisible();
   await expect(page.getByRole('button', { name: /Send on WhatsApp anyway/ })).toBeVisible();

@@ -244,7 +244,7 @@ const getServicesForEvent = (eventId) => {
   return filtered;
 };
 
-const steps = ["Event", "Your details", "Venue & budget", "Extras", "Confirm"];
+const steps = ["Event", "Your details", "Venue & budget", "Services & food", "Confirm"];
 const STEP_HINTS = ["What are you celebrating?", "So we can reach you", "Where, and roughly how much", "Optional — skip if you prefer a call", "Check and send"];
 
 const labelStyle = {
@@ -485,10 +485,6 @@ function App() {
     setSaving(true);
     setSaveError("");
 
-    // Open a blank tab NOW (inside the tap) so phone/browser popup blockers allow it.
-    // It is pointed at WhatsApp once the request is saved.
-    let popup = null;
-    try { popup = window.open("", "_blank"); } catch (e) { popup = null; }
 
     const selectedEvent = EVENT_TYPES.find(e => e.id === form.eventType);
     const selectedVenue = VENUE_TYPES.find(v => v.id === form.venueType);
@@ -526,7 +522,6 @@ function App() {
         try { sessionStorage.removeItem("maxx_draft"); } catch (_) {}
       } catch (e) {
         console.error("Failed to save lead to Supabase:", e);
-        if (popup) { try { popup.close(); } catch (_) {} }
         setSaveError(friendlyError(e));
         setSaving(false);
         return;
@@ -611,9 +606,12 @@ function App() {
     const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
     setWaUrl(url);
     setForm(f => ({ ...f, quoteCode: code }));
-    if (popup) { try { popup.location.href = url; } catch (_) { window.open(url, "_blank"); } }
     setSubmitted(true);
     setSaving(false);
+    // Open WhatsApp in the same tab. Pop-up tabs are blocked on phones and inside the
+    // WhatsApp / Instagram in-app browsers, so a new tab never reached WhatsApp.
+    // The lead is already saved; the success screen keeps a WhatsApp button as backup.
+    setTimeout(() => { try { window.location.href = url; } catch (_) {} }, 700);
   };
 
   // reachedStep = 1-based number of the step the customer is about to open (Event=1 ... Review=6)
@@ -644,7 +642,7 @@ function App() {
     });
   };
 
-  const [openSec, setOpenSec] = useState({ services:false, food:false });
+  const [openSec, setOpenSec] = useState({ services:true, food:true });
   const [showPerson, setShowPerson] = useState(false);
   const [food, setFood] = useState(""); // "", "none", "veg", "nonveg", "both"
   const wantsVeg = food === "veg" || food === "both";
@@ -660,13 +658,14 @@ function App() {
 
   const detailsOk = form.name.trim().length >= 2 && window.MaxxLeads.isValidPhone(form.phone) && form.date && form.location.trim();
   const budgetOk = form.budget && (form.budget !== "₹15,00,000+" || form.customBudget.trim());
-  const foodOk = (!wantsVeg || !!form.vegCount) && (!wantsNonVeg || !!form.nonVegCount);
+  const foodOk = !!food && (!wantsVeg || !!form.vegCount) && (!wantsNonVeg || !!form.nonVegCount);
+  const extrasOk = totalSelected > 0 && foodOk;
 
   const canNext = () => {
     if (step === 0) return !!form.eventType;
     if (step === 1) return !!detailsOk;
     if (step === 2) return !!form.venueType && !!budgetOk;
-    if (step === 3) return foodOk;
+    if (step === 3) return extrasOk;
     return true;
   };
   const missing = () => {
@@ -678,7 +677,11 @@ function App() {
       if (!form.location.trim()) return "Add the city or location.";
     }
     if (step === 2) return !form.venueType ? "Choose a venue type." : "Choose a budget range.";
-    if (step === 3) return "Pick the guest count for the food you chose.";
+    if (step === 3) {
+      if (totalSelected === 0) return "Pick at least one service.";
+      if (!food) return "Choose a food option (pick Not needed if you don't need catering).";
+      return "Pick the guest count for the food you chose.";
+    }
     return "";
   };
 
@@ -759,11 +762,11 @@ function App() {
         {step === 1 && (
           <div>
             <StepTitle title="Your details" sub="We use these only to send your quote on WhatsApp." />
-            <Field label="Your name" value={form.name} onChange={v => set("name",v)} placeholder="Full name" autoComplete="name" />
-            <Field label="WhatsApp number" value={form.phone} onChange={v => set("phone",v)} placeholder="+91 98765 43210" type="tel" inputMode="tel" autoComplete="tel"
+            <Field label="Your name *" value={form.name} onChange={v => set("name",v)} placeholder="Full name" autoComplete="name" />
+            <Field label="WhatsApp number *" value={form.phone} onChange={v => set("phone",v)} placeholder="+91 98765 43210" type="tel" inputMode="tel" autoComplete="tel"
               error={form.phone.trim() && !window.MaxxLeads.isValidPhone(form.phone) ? "Enter a 10-digit mobile number, or include the country code." : ""} />
-            <Field label="Event date" value={form.date} onChange={v => set("date",v)} type="date" />
-            <Field label="City or location" value={form.location} onChange={v => set("location",v)} placeholder="e.g. Chengalpet, Chennai" autoComplete="address-level2" />
+            <Field label="Event date *" value={form.date} onChange={v => set("date",v)} type="date" />
+            <Field label="City or location *" value={form.location} onChange={v => set("location",v)} placeholder="e.g. Chengalpet, Chennai" autoComplete="address-level2" />
             {!showPerson && !form.personName ? (
               <button type="button" onClick={() => setShowPerson(true)}
                 style={{ background:"none", border:0, color:TEMPLE, fontWeight:600, fontSize:15, padding:"4px 0 14px", cursor:"pointer", fontFamily:"inherit", textDecoration:"underline" }}>
@@ -803,9 +806,9 @@ function App() {
 
         {step === 3 && (
           <div>
-            <StepTitle title="Anything else?" sub="All optional. Skip this and we will suggest the right services on WhatsApp." />
+            <StepTitle title="Services and food" sub="Pick at least one service and tell us about food, so we can price your package." />
 
-            <Section title="Services" open={openSec.services} onToggle={() => setOpenSec(o => ({ ...o, services: !o.services }))}
+            <Section title="Services *" open={openSec.services} onToggle={() => setOpenSec(o => ({ ...o, services: !o.services }))}
               summary={totalSelected ? `${totalSelected} selected` : "Decoration, photography, entries and more"}>
               {Object.entries(filteredServices).map(([cat, items]) => (
                 <div key={cat} style={{ marginBottom:14 }}>
@@ -817,7 +820,7 @@ function App() {
               ))}
             </Section>
 
-            <Section title="Food and catering" open={openSec.food} onToggle={() => setOpenSec(o => ({ ...o, food: !o.food }))}
+            <Section title="Food and catering *" open={openSec.food} onToggle={() => setOpenSec(o => ({ ...o, food: !o.food }))}
               summary={food === "veg" ? `Veg${form.vegCount ? ", " + form.vegCount + " guests" : ""}` : food === "nonveg" ? `Non-veg${form.nonVegCount ? ", " + form.nonVegCount + " guests" : ""}` : food === "both" ? "Veg and non-veg" : food === "none" ? "Not needed" : "Do you need catering?"}>
               <div style={{ ...tileGrid, marginBottom:14 }}>
                 {[["none","Not needed"],["veg","Veg"],["nonveg","Non-Veg"],["both","Both"]].map(([id,l]) =>
@@ -881,7 +884,7 @@ function App() {
               {form.venueNote && <ReviewRow k="Venue name" v={form.venueNote} />}
               <ReviewRow k="Budget" v={budgetDisplay} />
             </ReviewCard>
-            <ReviewCard label="Extras" onEdit={() => goTo(3)}>
+            <ReviewCard label="Services &amp; food" onEdit={() => goTo(3)}>
               <ReviewRow k="Services" v={totalSelected ? `${totalSelected} selected` : "Suggest for me"} />
               <ReviewRow k="Food" v={hasVeg && hasNonVeg ? `Veg ${form.vegCount}, non-veg ${form.nonVegCount}` : hasVeg ? `Veg, ${form.vegCount}` : hasNonVeg ? `Non-veg, ${form.nonVegCount}` : (food === "none" ? "Not needed" : "Not decided")} />
               {vegMenuCount > 0 && <ReviewRow k="Veg menus" v={`${vegMenuCount} chosen`} />}
@@ -919,7 +922,7 @@ function App() {
             {step < steps.length - 1 && (
               <button type="button" aria-disabled={!canNext()} onClick={goNext}
                 style={{ flex:1, background:canNext() ? MAROON : "#D9C7AE", color:canNext() ? "#fff" : MUTED, border:"none", borderRadius:12, minHeight:52, fontSize:16, fontWeight:600, cursor:canNext() ? "pointer" : "not-allowed", fontFamily:"inherit" }}>
-                {step === 3 && !totalSelected && !food && !form.notes ? "Skip, I'll discuss on a call" : "Continue"}
+                Continue
               </button>
             )}
             {step === steps.length - 1 && (
