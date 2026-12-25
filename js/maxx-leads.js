@@ -72,6 +72,9 @@
       personName: row.person_name || "",
       eventType: row.event_type || "",
       date: row.event_date || "",
+      endDate: row.event_end_date || "",
+      schedule: row.event_schedule || "",
+      mealCounts: row.meal_counts || null,
       location: row.location || "",
       venueType: row.venue_type || "",
       venueNote: row.venue_note || "",
@@ -89,6 +92,8 @@
       submittedAt: row.submitted_at || row.created_at || "",
       lastContactedAt: row.last_contacted_at || "",
       lastStep: row.last_step || 0,
+      deletedAt: row.deleted_at || "",
+      clientEditedAt: row.client_edited_at || "",
     };
   }
 
@@ -100,6 +105,9 @@
       person_name: b.personName || "",
       event_type: b.eventType || "",
       event_date: b.date || null,
+      event_end_date: b.endDate || null,
+      meal_counts: b.mealCounts || null,
+      event_schedule: b.schedule || "",
       location: b.location || "",
       venue_type: b.venueType || "",
       venue_note: b.venueNote || "",
@@ -143,6 +151,40 @@
     var res = await getClient().rpc("admin_save_lead", { payload: toPayload(bookerData) });
     if (res.error) throw res.error;
     return res.data;
+  }
+
+  // Soft delete / restore (migration 017). superadmin / opsadmin / platform_owner only.
+  async function softDeleteLead(leadId) {
+    var res = await getClient().rpc("admin_soft_delete_lead", { p_lead_id: leadId });
+    if (res.error) throw res.error;
+    return res.data;
+  }
+  async function restoreLead(leadId) {
+    var res = await getClient().rpc("admin_restore_lead", { p_lead_id: leadId });
+    if (res.error) throw res.error;
+    return res.data;
+  }
+
+  // Private client edit link (migration 017). regenerate = true makes a new link; the old one stops working.
+  async function getEditToken(leadId, regenerate) {
+    var res = await getClient().rpc("admin_lead_edit_token", { p_lead_id: leadId, p_regenerate: !!regenerate });
+    if (res.error) throw res.error;
+    return res.data; // { token, quote_code }
+  }
+  function clientEditUrl(token) {
+    var base = (location.origin && location.origin.indexOf("http") === 0) ? location.origin : "https://maxxeventsplanners.in";
+    return base + "/booking_form/?edit=" + encodeURIComponent(token);
+  }
+  // Client side: read and update the client's own lead with the token from their link.
+  async function getLeadForClientEdit(token) {
+    var res = await getClient().rpc("get_lead_for_client_edit", { p_token: token });
+    if (res.error) throw res.error;
+    return res.data;
+  }
+  async function clientUpdateLead(token, bookerData) {
+    var res = await getClient().rpc("client_update_lead", { p_token: token, payload: toPayload(bookerData) });
+    if (res.error) throw res.error;
+    return res.data; // { quote_code, status }
   }
 
   async function updateLeadStatus(leadId, status) {
@@ -363,7 +405,13 @@
     mapLeadRow: mapLeadRow,
     createPublicLead: createPublicLead,
     saveDraft: saveDraft,
-    STEP_NAMES: ["Event", "Your details", "Venue & budget", "Extras", "Confirm"],
+    softDeleteLead: softDeleteLead,
+    restoreLead: restoreLead,
+    getEditToken: getEditToken,
+    clientEditUrl: clientEditUrl,
+    getLeadForClientEdit: getLeadForClientEdit,
+    clientUpdateLead: clientUpdateLead,
+    STEP_NAMES: ["Event", "Your details", "Venue & budget", "Services & food", "Confirm"],
     createAdminLead: createAdminLead,
     listLeads: listLeads,
     listActivity: listActivity,

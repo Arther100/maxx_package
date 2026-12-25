@@ -36,7 +36,7 @@ test('customer can book in 5 steps, picking food and a service', async ({ page }
   await page.locator('[aria-pressed]').filter({ visible: true }).nth(0).click();
   await expect(page.getByText(/1 selected/)).toBeVisible();
   await page.getByRole('button', { name: 'Non-Veg', exact: true }).click();
-  await page.getByRole('button', { name: '300 – 400', exact: true }).last().click();
+  await page.getByLabel('Dinner non-veg guests').fill('800');
   await page.getByRole('button', { name: /^Continue$/ }).click();
   await expect(page.getByText('Step 5 of 5')).toBeVisible();
   await page.getByRole('button', { name: /Confirm My Request/ }).click();
@@ -47,7 +47,8 @@ test('customer can book in 5 steps, picking food and a service', async ({ page }
   const body = JSON.stringify(lead.body);
   expect(body).toContain('Test Customer');
   expect(body).toContain('9876543210');
-  expect(body).toContain('300 – 400');
+  expect(body).toContain('D800');
+  expect(lead.body.payload.meal_counts).toEqual({ dinner: { veg: 0, nonveg: 800 } });
   expect(calls.some((c) => c.name === 'save_public_lead_draft')).toBeTruthy();
   expect(errors).toEqual([]);
 });
@@ -80,14 +81,15 @@ test('Continue explains what is missing until required details are filled', asyn
   await expect(next).toHaveAttribute('aria-disabled', 'true');
 });
 
-test('choosing veg food requires a guest count', async ({ page }) => {
+test('choosing veg food requires guests for at least one meal', async ({ page }) => {
   await blockLiveServices(page, { onRpc: () => ({ quote_code: 'D', token: 't' }) });
   await page.goto('/booking_form/');
   await fillToExtras(page);
   await page.locator('[aria-pressed]').filter({ visible: true }).nth(0).click();
   await page.getByRole('button', { name: 'Veg', exact: true }).click();
   await expect(page.getByRole('button', { name: /^Continue$/ })).toHaveAttribute('aria-disabled', 'true');
-  await page.getByRole('button', { name: '100 – 150', exact: true }).first().click();
+  await expect(page.getByText(/Enter guests for at least one meal/)).toBeVisible();
+  await page.getByLabel('Breakfast veg guests').fill('400');
   await expect(page.getByRole('button', { name: /^Continue$/ })).toHaveAttribute('aria-disabled', 'false');
 });
 
@@ -166,4 +168,97 @@ test('a package card shows a taste, and its button opens the booking form with h
   await expect(page.getByRole('button', { name: /Wedding \/ Reception/ })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: /^Continue$/ }).click();
   await expect(page.getByText('Step 2 of 5')).toBeVisible();
+});
+
+test('a client edit link opens the saved request and updates the same lead', async ({ page }) => {
+  const token = 'b'.repeat(64);
+  const calls = await blockLiveServices(page, {
+    onRpc: (name) => name === 'get_lead_for_client_edit'
+      ? { quote_code: 'MX261225-ABCD', name: 'Anitha R', phone: '9876543210', event_type: '💍 Wedding / Reception', event_date: '2027-03-10',
+          location: 'Madurai', venue_type: '🏛️ Marriage Hall', budget: '₹2,00,000 – ₹3,00,000', veg_count: '', non_veg_count: '',
+          notes: 'Need flowers', veg_menus: {}, services: { Decoration: ['Stage Decoration'] } }
+      : name === 'client_update_lead' ? { quote_code: 'MX261225-ABCD', status: 'New' } : null,
+  });
+  await page.goto('/booking_form/?edit=' + token);
+  await expect(page.getByText(/You are updating your request/)).toContainText('MX261225-ABCD');
+  await expect(page.getByText('Step 5 of 5')).toBeVisible();
+  await expect(page.getByText('Anitha R')).toBeVisible();
+  await page.getByRole('button', { name: 'Edit' }).nth(1).click();
+  await page.getByPlaceholder('e.g. Chengalpet, Chennai').fill('Coimbatore');
+  await page.getByRole('button', { name: /^Continue$/ }).click();
+  await page.getByRole('button', { name: /^Continue$/ }).click();
+  await page.getByRole('button', { name: /^Continue$/ }).click();
+  await page.getByRole('button', { name: /Update My Request/ }).click();
+  await expect(page.getByRole('heading', { name: 'Request updated' })).toBeVisible({ timeout: 15000 });
+  const upd = calls.find((c) => c.name === 'client_update_lead');
+  expect(upd.body.p_token).toBe(token);
+  expect(upd.body.payload.location).toBe('Coimbatore');
+  expect(JSON.stringify(upd.body.payload.services)).toContain('Stage Decoration');
+  expect(calls.some((c) => c.name === 'create_public_lead' || c.name === 'save_public_lead_draft')).toBeFalsy();
+});
+
+test('an expired client edit link shows a friendly message', async ({ page }) => {
+  await blockLiveServices(page);
+  await page.context().route(/rest\/v1\/rpc\/get_lead_for_client_edit/, (r) =>
+    r.fulfill({ status: 400, contentType: 'application/json', body: '{"message":"invalid_link"}' }));
+  await page.goto('/booking_form/?edit=' + 'c'.repeat(64));
+  await expect(page.getByRole('heading', { name: "Can't open this link" })).toBeVisible();
+  await expect(page.getByText(/not valid any more/)).toBeVisible();
+});
+
+test('a multi-day event (e.g. reception and wedding on different days) saves both dates and the schedule', async ({ page }) => {
+  const calls = await blockLiveServices(page, {
+    onRpc: (name) => name === 'create_public_lead' ? { id: 'x', quote_code: 'MX-MULTI', status: 'New' } : { quote_code: 'D', token: 't' },
+  });
+  await page.goto('/booking_form/');
+  await page.getByRole('button', { name: /Wedding \/ Reception/ }).click();
+  await page.getByPlaceholder('Full name').fill('Test Customer');
+  await page.getByPlaceholder('+91 98765 43210').fill('9876543210');
+  await page.getByRole('button', { name: 'More than one day' }).click();
+  await page.locator('input[type="date"]').first().fill('2027-06-06');
+  const next = page.getByRole('button', { name: /^Continue$/ });
+  await page.getByPlaceholder('e.g. Chengalpet, Chennai').fill('Madurai');
+  await expect(page.getByText('Pick the last day.')).toBeVisible();
+  await expect(next).toHaveAttribute('aria-disabled', 'true');
+  await page.locator('input[type="date"]').nth(1).fill('2027-06-05');
+  await expect(page.getByText('The last day must be after the first day.').first()).toBeVisible();
+  await page.locator('input[type="date"]').nth(1).fill('2027-06-07');
+  await page.locator('#f-schedule').fill('6 June evening: Reception\n7 June morning: Wedding');
+  await next.click();
+  await page.getByRole('button', { name: /Marriage Hall/ }).click();
+  await page.getByRole('button', { name: /^₹/ }).first().click();
+  await next.click();
+  await page.locator('[aria-pressed]').filter({ visible: true }).nth(0).click();
+  await page.getByRole('button', { name: 'Not needed', exact: true }).click();
+  await next.click();
+  await expect(page.getByText(/6 Jun 2027 to 7 Jun 2027/)).toBeVisible();
+  await page.getByRole('button', { name: /Confirm My Request/ }).click();
+  await expect(page.getByText('MX-MULTI')).toBeVisible({ timeout: 15000 });
+  const lead = calls.find((c) => c.name === 'create_public_lead').body.payload;
+  expect(lead.event_date).toBe('2027-06-06');
+  expect(lead.event_end_date).toBe('2027-06-07');
+  expect(lead.event_schedule).toContain('Reception');
+});
+
+test('guests can differ per meal (breakfast, lunch, dinner) for veg and non-veg', async ({ page }) => {
+  const calls = await blockLiveServices(page, {
+    onRpc: (name) => name === 'create_public_lead' ? { id: 'x', quote_code: 'MX-MEALS', status: 'New' } : { quote_code: 'D', token: 't' },
+  });
+  await page.goto('/booking_form/');
+  await fillToExtras(page);
+  await page.locator('[aria-pressed]').filter({ visible: true }).nth(0).click();
+  await page.getByRole('button', { name: 'Both', exact: true }).click();
+  await page.getByLabel('Breakfast veg guests').fill('400');
+  await page.getByLabel('Lunch veg guests').fill('150');
+  await page.getByLabel('Lunch non-veg guests').fill('50');
+  await page.getByLabel('Dinner veg guests').fill('500');
+  await page.getByLabel('Dinner non-veg guests').fill('300');
+  await page.getByRole('button', { name: /^Continue$/ }).click();
+  await expect(page.locator('text=Dinner').locator('..')).toContainText('Veg 500, Non-veg 300 guests');
+  await page.getByRole('button', { name: /Confirm My Request/ }).click();
+  await expect(page.getByText('MX-MEALS')).toBeVisible({ timeout: 15000 });
+  const p = calls.find((c) => c.name === 'create_public_lead').body.payload;
+  expect(p.meal_counts).toEqual({ breakfast: { veg: 400, nonveg: 0 }, lunch: { veg: 150, nonveg: 50 }, dinner: { veg: 500, nonveg: 300 } });
+  expect(p.veg_count).toBe('B400 L150 D500');
+  expect(p.non_veg_count).toBe('L50 D300');
 });

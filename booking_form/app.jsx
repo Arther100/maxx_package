@@ -1,5 +1,5 @@
 /* Source for app.js. Edit this file, then run: npm run build:form */
-const { useState, useRef } = React;
+const { useState, useRef, useEffect } = React;
 
 const GOLD = "#E0BE7A"; // light temple gold: used on maroon
 const NAVY = "#5B1020";
@@ -10,6 +10,22 @@ const VEG_MENUS = window.VEG_MENUS || {};
 const MENU_CATEGORIES = window.MENU_CATEGORIES || [];
 
 const emptyVegMenus = () => ({ breakfast: [], lunch: [], dinner: [] });
+// Guests per meal, because breakfast, lunch and dinner often have different counts.
+const MEALS = [["breakfast", "Breakfast", "🌅"], ["lunch", "Lunch", "☀️"], ["dinner", "Dinner", "🌙"]];
+const emptyMealCounts = () => ({ breakfast: { veg: "", nonveg: "" }, lunch: { veg: "", nonveg: "" }, dinner: { veg: "", nonveg: "" } });
+// Short summary kept in the old veg_count / non_veg_count fields, e.g. "B400 L200 D800".
+function mealSummary(mc, kind) {
+  return MEALS.filter(([id]) => parseInt((mc[id] || {})[kind], 10) > 0)
+    .map(([id, label]) => label[0] + parseInt(mc[id][kind], 10)).join(" ");
+}
+function mealCountsForSave(mc) {
+  const out = {};
+  MEALS.forEach(([id]) => {
+    const v = parseInt((mc[id] || {}).veg, 10) || 0, nv = parseInt((mc[id] || {}).nonveg, 10) || 0;
+    if (v || nv) out[id] = { veg: v, nonveg: nv };
+  });
+  return out;
+}
 
 function totalVegMenusSelected(vegMenus) {
   return Object.values(vegMenus || {}).flat().length;
@@ -33,15 +49,23 @@ function hasNonVegCatering(form) {
 
 function formatFoodWhatsAppBlock(form, vegMenuCount) {
   const lines = [];
+  const mc = form.mealCounts || {};
+  const perMeal = MEALS.map(([id, label, icon]) => {
+    const v = parseInt((mc[id] || {}).veg, 10) || 0, nv = parseInt((mc[id] || {}).nonveg, 10) || 0;
+    if (!v && !nv) return null;
+    return `   ${icon} ${label.padEnd(9)}: ` + [v ? `Veg ${v}` : "", nv ? `Non-veg ${nv}` : ""].filter(Boolean).join(" · ");
+  }).filter(Boolean);
+  if (perMeal.length) { lines.push("👥 Guests per meal"); perMeal.forEach(l => lines.push(l)); }
   if (hasVegCatering(form, vegMenuCount)) {
-    lines.push(`🥦 Veg Guests   : ${form.vegCount}`);
+    if (!perMeal.length) lines.push(`🥦 Veg Guests   : ${form.vegCount}`);
+    else lines.push("🥦 Veg menus");
     MENU_CATEGORIES.forEach(cat => {
       const sel = (form.vegMenus || {})[cat.id] || [];
       if (sel.length) lines.push(`   ${cat.icon} ${cat.label}: ${sel.join(", ")}`);
     });
   }
   if (hasNonVegCatering(form)) {
-    lines.push(`🍖 Non-Veg      : ${form.nonVegCount}`);
+    if (!perMeal.length) lines.push(`🍖 Non-Veg      : ${form.nonVegCount}`);
     lines.push(`   (Non-veg menu — MAXX team will confirm options)`);
   }
   if (!lines.length) lines.push("  Not specified");
@@ -336,7 +360,7 @@ function ReviewRow({ k, v }) {
   return (
     <div style={{ display:"flex", justifyContent:"space-between", fontSize:15, padding:"4px 0", gap:14 }}>
       <span style={{ color:MUTED, flexShrink:0 }}>{k}</span>
-      <span style={{ color:INK, fontWeight:600, textAlign:"right" }}>{v}</span>
+      <span style={{ color:INK, fontWeight:600, textAlign:"right", whiteSpace:"pre-line" }}>{v}</span>
     </div>
   );
 }
@@ -377,6 +401,39 @@ function MenuCard({ menu, selected, onToggle }) {
 
 const PKG_NAME = (() => { try { return new URLSearchParams(location.search).get("package") || ""; } catch (_) { return ""; } })();
 const PKG = (window.MAXX_PACKAGES || {})[PKG_NAME] || null;
+// Private client edit link: /booking_form/?edit=<token> reopens the client's own request.
+const EDIT_TOKEN = (() => { try { return new URLSearchParams(location.search).get("edit") || ""; } catch (_) { return ""; } })();
+
+// Turns a saved lead back into the form's answers.
+function formFromLead(d) {
+  const ev = EVENT_TYPES.find(e => e.label === d.event_type || e.id === d.event_type);
+  const ve = VENUE_TYPES.find(v => v.label === d.venue_type || v.id === d.venue_type);
+  let budget = d.budget || "", customBudget = "";
+  if (budget && !BUDGET_RANGES.includes(budget)) { customBudget = budget.replace(/^₹\s*/, ""); budget = "₹15,00,000+"; }
+  const vegMenus = { ...emptyVegMenus(), ...(d.veg_menus || {}) };
+  let notes = d.notes || "";
+  const menusText = formatVegMenusText(vegMenus);
+  if (menusText) {
+    if (notes === menusText) notes = "";
+    else if (notes.endsWith(" | " + menusText)) notes = notes.slice(0, -(" | " + menusText).length);
+  }
+  return {
+    name: d.name || "", phone: d.phone || "", personName: d.person_name || "",
+    date: d.event_date ? String(d.event_date).slice(0, 10) : "", location: d.location || "",
+    budget, customBudget, venueType: ve ? ve.id : "", venueNote: d.venue_note || "",
+    eventType: ev ? ev.id : (d.event_type ? "other" : ""), selected: d.services || {},
+    vegMenus, nonVegCount: d.non_veg_count || "", vegCount: d.veg_count || "", notes,
+    quoteCode: d.quote_code || "",
+    multiDay: !!(d.event_end_date || d.event_schedule),
+    endDate: d.event_end_date ? String(d.event_end_date).slice(0, 10) : "",
+    schedule: d.event_schedule || "",
+    mealCounts: (() => {
+      const m = emptyMealCounts(), src = d.meal_counts || {};
+      MEALS.forEach(([id]) => { if (src[id]) m[id] = { veg: src[id].veg ? String(src[id].veg) : "", nonveg: src[id].nonveg ? String(src[id].nonveg) : "" }; });
+      return m;
+    })(),
+  };
+}
 
 function PackageCard() {
   if (!PKG) return null;
@@ -411,6 +468,8 @@ function App() {
     vegMenus: emptyVegMenus(),
     nonVegCount: "", vegCount: "", notes: PKG ? `Interested in the ${PKG_NAME} package.` : "",
     customBudget: "", quoteCode: "",
+    multiDay: false, endDate: "", schedule: "",
+    mealCounts: emptyMealCounts(),
   });
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -420,6 +479,33 @@ function App() {
   const draftChain = useRef(Promise.resolve());
   const [saveError, setSaveError] = useState("");
   const [waUrl, setWaUrl] = useState("");
+  // Edit mode: "off" | "loading" | "ready" | "error"
+  const [editState, setEditState] = useState(EDIT_TOKEN ? "loading" : "off");
+  const [editError, setEditError] = useState("");
+  const editing = editState === "ready";
+  useEffect(() => {
+    if (!EDIT_TOKEN) return;
+    (async () => {
+      try {
+        const d = await window.MaxxLeads.getLeadForClientEdit(EDIT_TOKEN);
+        const f = formFromLead(d || {});
+        setForm(prev => ({ ...prev, ...f }));
+        const v = !!f.vegCount, nv = !!f.nonVegCount;
+        setFood(v && nv ? "both" : v ? "veg" : nv ? "nonveg" : "none");
+        setShowPerson(!!f.personName);
+        setStep(4);
+        setEditState("ready");
+      } catch (e) {
+        const m = String((e && e.message) || e || "");
+        setEditError(m.includes("locked")
+          ? "This booking is already confirmed or closed, so it can't be changed online. Please message us on WhatsApp for any changes."
+          : m.includes("invalid_link")
+            ? "This edit link is not valid any more. Please ask MAXX Events for a new link."
+            : "We could not open your request right now. Please check your internet and try again.");
+        setEditState("error");
+      }
+    })();
+  }, []);
 
   const set = (key, val) => setForm(f => ({ ...f, [key]: val }));
 
@@ -475,6 +561,8 @@ function App() {
     const m = String((e && e.message) || e || "");
     if (m.includes("invalid_phone")) return "Please enter a valid WhatsApp number, for example 98765 43210.";
     if (m.includes("invalid_name")) return "Please enter your full name.";
+    if (m.includes("invalid_link")) return "This edit link is not valid any more. Please ask MAXX Events for a new link.";
+    if (m.includes("locked")) return "This booking is already confirmed or closed. Please message us on WhatsApp for changes.";
     if (m.includes("rate_limited")) return "Too many requests from this number. Please try again later or call us on +91 87786 67396.";
     return "We could not save your request right now. Please check your internet and try again.";
   };
@@ -494,6 +582,9 @@ function App() {
       personName: form.personName || "",
       eventType: selectedEvent?.label || form.eventType,
       date: form.date,
+      endDate: form.multiDay ? form.endDate : "",
+      schedule: form.multiDay ? form.schedule.trim() : "",
+      mealCounts: mealCountsForSave(form.mealCounts),
       location: form.location,
       venueType: selectedVenue?.label || form.venueType,
       venueNote: form.venueNote || "",
@@ -511,8 +602,18 @@ function App() {
 
     // 1) Save to the database FIRST. The server creates the unique quote reference.
     let code = "";
-    if (skipDb) {
-      code = "MXW-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+    if (editing && !skipDb) {
+      try {
+        const saved = await window.MaxxLeads.clientUpdateLead(EDIT_TOKEN, bookerData);
+        code = (saved && saved.quote_code) || form.quoteCode;
+      } catch (e) {
+        console.error("Failed to update lead:", e);
+        setSaveError(friendlyError(e));
+        setSaving(false);
+        return;
+      }
+    } else if (skipDb) {
+      code = editing ? form.quoteCode : "MXW-" + Math.random().toString(36).slice(2, 8).toUpperCase();
     } else {
       try {
         const saved = await window.MaxxLeads.createPublicLead(bookerData, draftToken.current);
@@ -541,7 +642,7 @@ function App() {
     const msg = [
       `╔══════════════════════════╗`,
       `      🌟 MAXX EVENTS 🌟`,
-      `      New Quote Request`,
+      editing ? `    Updated Quote Request` : `      New Quote Request`,
       `╚══════════════════════════╝`,
       ``,
       `🔖 *Quote Code  : ${code}*`,
@@ -555,7 +656,8 @@ function App() {
       `📅 *EVENT INFO*`,
       `┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄`,
       `🎊 Event Type   : ${selectedEvent?.label || form.eventType}`,
-      `📅 Event Date   : ${form.date}`,
+      form.multiDay && form.endDate ? `📅 Event Dates  : ${form.date} to ${form.endDate}` : `📅 Event Date   : ${form.date}`,
+      form.multiDay && form.schedule.trim() ? `🗓️ Schedule     :\n${form.schedule.trim().split("\n").map(x => "    ➤ " + x.trim()).filter(x => x.trim() !== "➤").join("\n")}` : null,
       `📍 Location     : ${form.location}`,
       `🏛️ Venue Type   : ${selectedVenue?.label || form.venueType}`,
       form.venueNote ? `🏠 Venue Name   : ${form.venueNote}` : null,
@@ -575,7 +677,7 @@ function App() {
     ].filter(v => v !== null).join("\n");
 
     // 2) Backup copy to the Google Sheet (write-only, fire and forget).
-    if (SHEETS_URL && !skipDb) {
+    if (SHEETS_URL && !skipDb && !editing) {
       fetch(SHEETS_URL, {
         method: "POST",
         mode: "no-cors",
@@ -616,13 +718,14 @@ function App() {
 
   // reachedStep = 1-based number of the step the customer is about to open (Event=1 ... Review=6)
   const saveDraft = (reachedStep) => {
-    if (!window.MaxxLeads || !window.MaxxLeads.saveDraft) return;
+    if (EDIT_TOKEN || !window.MaxxLeads || !window.MaxxLeads.saveDraft) return;
     if (form.name.trim().length < 2 || !window.MaxxLeads.isValidPhone(form.phone)) return;
     const selectedEvent = EVENT_TYPES.find(e => e.id === form.eventType);
     const selectedVenue = VENUE_TYPES.find(v => v.id === form.venueType);
     const data = {
       name: form.name.trim(), phone: form.phone.trim(), personName: form.personName || "",
       eventType: selectedEvent?.label || form.eventType, date: form.date, location: form.location,
+      endDate: form.multiDay ? form.endDate : "", schedule: form.multiDay ? form.schedule.trim() : "", mealCounts: mealCountsForSave(form.mealCounts),
       venueType: selectedVenue?.label || form.venueType, venueNote: form.venueNote || "",
       budget: budgetDisplay, servicesCount: totalSelected,
       nonVegCount: form.nonVegCount || "", vegCount: form.vegCount || "",
@@ -650,13 +753,24 @@ function App() {
 
   const chooseFood = (v) => {
     setFood(v);
-    setForm(f => ({ ...f,
-      vegCount: (v === "veg" || v === "both") ? f.vegCount : "",
-      vegMenus: (v === "veg" || v === "both") ? f.vegMenus : emptyVegMenus(),
-      nonVegCount: (v === "nonveg" || v === "both") ? f.nonVegCount : "" }));
+    setForm(f => {
+      const keepVeg = v === "veg" || v === "both", keepNv = v === "nonveg" || v === "both";
+      const mc = {};
+      MEALS.forEach(([id]) => { mc[id] = { veg: keepVeg ? f.mealCounts[id].veg : "", nonveg: keepNv ? f.mealCounts[id].nonveg : "" }; });
+      return { ...f, mealCounts: mc, vegCount: mealSummary(mc, "veg"), nonVegCount: mealSummary(mc, "nonveg"),
+        vegMenus: keepVeg ? f.vegMenus : emptyVegMenus() };
+    });
+  };
+  const setMealCount = (meal, kind, val) => {
+    const clean = String(val).replace(/[^0-9]/g, "").slice(0, 5);
+    setForm(f => {
+      const mc = { ...f.mealCounts, [meal]: { ...f.mealCounts[meal], [kind]: clean } };
+      return { ...f, mealCounts: mc, vegCount: mealSummary(mc, "veg"), nonVegCount: mealSummary(mc, "nonveg") };
+    });
   };
 
-  const detailsOk = form.name.trim().length >= 2 && window.MaxxLeads.isValidPhone(form.phone) && form.date && form.location.trim();
+  const datesOk = !!form.date && (!form.multiDay || (!!form.endDate && form.endDate > form.date));
+  const detailsOk = form.name.trim().length >= 2 && window.MaxxLeads.isValidPhone(form.phone) && datesOk && form.location.trim();
   const budgetOk = form.budget && (form.budget !== "₹15,00,000+" || form.customBudget.trim());
   const foodOk = !!food && (!wantsVeg || !!form.vegCount) && (!wantsNonVeg || !!form.nonVegCount);
   const extrasOk = totalSelected > 0 && foodOk;
@@ -673,14 +787,16 @@ function App() {
     if (step === 1) {
       if (form.name.trim().length < 2) return "Add your name.";
       if (!window.MaxxLeads.isValidPhone(form.phone)) return "Add a valid WhatsApp number.";
-      if (!form.date) return "Pick the event date.";
+      if (!form.date) return form.multiDay ? "Pick the first day." : "Pick the event date.";
+      if (form.multiDay && !form.endDate) return "Pick the last day.";
+      if (form.multiDay && form.endDate <= form.date) return "The last day must be after the first day.";
       if (!form.location.trim()) return "Add the city or location.";
     }
     if (step === 2) return !form.venueType ? "Choose a venue type." : "Choose a budget range.";
     if (step === 3) {
       if (totalSelected === 0) return "Pick at least one service.";
       if (!food) return "Choose a food option (pick Not needed if you don't need catering).";
-      return "Pick the guest count for the food you chose.";
+      return "Enter guests for at least one meal (breakfast, lunch or dinner).";
     }
     return "";
   };
@@ -696,16 +812,19 @@ function App() {
   const progress = ((step + 1) / steps.length) * 100;
   const eventLabel = EVENT_TYPES.find(e => e.id===form.eventType)?.label || "—";
   const venueLabel = VENUE_TYPES.find(v => v.id===form.venueType)?.label || "—";
-  const prettyDate = form.date ? new Date(form.date + "T00:00:00").toLocaleDateString("en-IN", { day:"numeric", month:"short", year:"numeric" }) : "—";
+  const fmtD = (d) => new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day:"numeric", month:"short", year:"numeric" });
+  const prettyDate = form.date ? (form.multiDay && form.endDate ? fmtD(form.date) + " to " + fmtD(form.endDate) : fmtD(form.date)) : "—";
 
   if (submitted) {
     return (
       <div style={{ minHeight:"100vh", background:PAPER, display:"flex", alignItems:"center", justifyContent:"center", padding:20 }}>
         <div style={{ background:"#fff", border:`1px solid ${LINE}`, borderRadius:16, padding:"32px 24px", textAlign:"center", maxWidth:420, width:"100%" }}>
           <div style={{ width:64, height:64, borderRadius:"50%", background:"#E7F3EC", color:"#0F7B45", display:"grid", placeItems:"center", fontSize:30, margin:"0 auto 14px" }}>✓</div>
-          <h1 style={{ fontFamily:"Marcellus,Georgia,serif", fontWeight:400, fontSize:28, color:MAROON, margin:"0 0 8px" }}>Request sent</h1>
+          <h1 style={{ fontFamily:"Marcellus,Georgia,serif", fontWeight:400, fontSize:28, color:MAROON, margin:"0 0 8px" }}>{editing ? "Request updated" : "Request sent"}</h1>
           <p style={{ color:MUTED, fontSize:15, lineHeight:1.6, margin:"0 0 18px" }}>
-            Thank you, {form.name.split(" ")[0]}. We have your request and will reply on WhatsApp within 2 hours with your package price.
+            {editing
+              ? `Thank you, ${form.name.split(" ")[0]}. Your changes are saved on the same request. We will reply on WhatsApp with your updated package price.`
+              : `Thank you, ${form.name.split(" ")[0]}. We have your request and will reply on WhatsApp within 2 hours with your package price.`}
           </p>
           <div style={{ border:`1.5px dashed ${TEMPLE}`, borderRadius:12, padding:"14px 16px", marginBottom:16 }}>
             <div style={{ fontSize:13, color:MUTED }}>Your reference</div>
@@ -718,10 +837,27 @@ function App() {
             </a>
           )}
           <p style={{ fontSize:13, color:MUTED, margin:"0 0 18px" }}>Questions? Call <a href="tel:+918778667396" style={{ color:MAROON }}>+91 87786 67396</a></p>
-          <button onClick={() => { setSubmitted(false); setSaveError(""); setWaUrl(""); setStep(0); setFood(""); setMenuTab("breakfast"); setForm({ name:"",phone:"",personName:"",date:"",location:"",budget:"",venueType:"",venueNote:"",eventType:"",selected:{},vegMenus:emptyVegMenus(),nonVegCount:"",vegCount:"",notes:"",customBudget:"",quoteCode:"" }); }}
+          {!editing && <button onClick={() => { setSubmitted(false); setSaveError(""); setWaUrl(""); setStep(0); setFood(""); setMenuTab("breakfast"); setForm({ name:"",phone:"",personName:"",date:"",location:"",budget:"",venueType:"",venueNote:"",eventType:"",selected:{},vegMenus:emptyVegMenus(),nonVegCount:"",vegCount:"",notes:"",customBudget:"",quoteCode:"",multiDay:false,endDate:"",schedule:"",mealCounts:emptyMealCounts() }); }}
             style={{ background:"none", color:MAROON, border:`1.5px solid ${MAROON}`, borderRadius:12, padding:"12px 24px", fontSize:15, fontWeight:600, cursor:"pointer", fontFamily:"inherit" }}>
             Start a new enquiry
-          </button>
+          </button>}
+        </div>
+      </div>
+    );
+  }
+
+  if (editState === "loading" || editState === "error") {
+    return (
+      <div style={{ minHeight:"100vh", background:PAPER, display:"flex", alignItems:"center", justifyContent:"center", padding:20 }}>
+        <div style={{ background:"#fff", border:`1px solid ${LINE}`, borderRadius:16, padding:"28px 22px", textAlign:"center", maxWidth:420, width:"100%" }}>
+          {editState === "loading"
+            ? <p style={{ color:MUTED, fontSize:16, margin:0 }}>Opening your request…</p>
+            : <>
+                <h1 style={{ fontFamily:"Marcellus,Georgia,serif", fontWeight:400, fontSize:24, color:MAROON, margin:"0 0 10px" }}>Can't open this link</h1>
+                <p style={{ color:MUTED, fontSize:15, lineHeight:1.6, margin:"0 0 16px" }}>{editError}</p>
+                <a href={`https://wa.me/${WA_NUMBER}`} style={{ display:"block", background:"#0F7B45", color:"#fff", textDecoration:"none", borderRadius:12, padding:"13px 16px", fontWeight:700, marginBottom:10 }}>Message us on WhatsApp</a>
+                <a href="./" style={{ color:MAROON, fontSize:14 }}>Start a new enquiry instead</a>
+              </>}
         </div>
       </div>
     );
@@ -746,6 +882,12 @@ function App() {
 
       <div style={{ padding:"22px 18px", maxWidth:560, margin:"0 auto" }}>
 
+        {editing && (
+          <div role="status" style={{ background:"#FFF7E6", border:`1.5px solid ${TEMPLE}`, borderRadius:12, padding:"12px 14px", marginBottom:18, fontSize:15, color:INK, lineHeight:1.5 }}>
+            You are updating your request <strong>{form.quoteCode}</strong>. Tap <strong>Edit</strong> on any section, then <strong>Update My Request</strong>.
+          </div>
+        )}
+
         {step === 0 && (
           <div>
             <PackageCard />
@@ -765,7 +907,24 @@ function App() {
             <Field label="Your name *" value={form.name} onChange={v => set("name",v)} placeholder="Full name" autoComplete="name" />
             <Field label="WhatsApp number *" value={form.phone} onChange={v => set("phone",v)} placeholder="+91 98765 43210" type="tel" inputMode="tel" autoComplete="tel"
               error={form.phone.trim() && !window.MaxxLeads.isValidPhone(form.phone) ? "Enter a 10-digit mobile number, or include the country code." : ""} />
-            <Field label="Event date *" value={form.date} onChange={v => set("date",v)} type="date" />
+            <label style={labelStyle}>How many days is the event? *</label>
+            <div style={{ display:"flex", gap:8, flexWrap:"wrap", marginBottom:14 }}>
+              <RadioPill small label="One day" selected={!form.multiDay} onClick={() => setForm(f => ({ ...f, multiDay:false, endDate:"", schedule:"" }))} />
+              <RadioPill small label="More than one day" selected={form.multiDay} onClick={() => set("multiDay", true)} />
+            </div>
+            <Field label={form.multiDay ? "First day *" : "Event date *"} value={form.date} onChange={v => set("date",v)} type="date" />
+            {form.multiDay && (
+              <>
+                <Field label="Last day *" value={form.endDate} onChange={v => set("endDate",v)} type="date"
+                  error={form.endDate && form.date && form.endDate <= form.date ? "The last day must be after the first day." : ""} />
+                <div style={{ marginBottom:16 }}>
+                  <label htmlFor="f-schedule" style={labelStyle}>Which function on which day? (optional)</label>
+                  <textarea id="f-schedule" value={form.schedule} onChange={e => set("schedule", e.target.value)}
+                    placeholder={"e.g. 6 June evening: Reception\n7 June morning: Wedding (Muhurtham)"}
+                    style={{ width:"100%", border:`1.5px solid ${LINE}`, borderRadius:10, padding:"12px 14px", fontSize:16, color:INK, minHeight:84, resize:"vertical", outline:"none", fontFamily:"inherit", boxSizing:"border-box", background:"#fff" }} />
+                </div>
+              </>
+            )}
             <Field label="City or location *" value={form.location} onChange={v => set("location",v)} placeholder="e.g. Chengalpet, Chennai" autoComplete="address-level2" />
             {!showPerson && !form.personName ? (
               <button type="button" onClick={() => setShowPerson(true)}
@@ -821,17 +980,38 @@ function App() {
             </Section>
 
             <Section title="Food and catering *" open={openSec.food} onToggle={() => setOpenSec(o => ({ ...o, food: !o.food }))}
-              summary={food === "veg" ? `Veg${form.vegCount ? ", " + form.vegCount + " guests" : ""}` : food === "nonveg" ? `Non-veg${form.nonVegCount ? ", " + form.nonVegCount + " guests" : ""}` : food === "both" ? "Veg and non-veg" : food === "none" ? "Not needed" : "Do you need catering?"}>
+              summary={food === "veg" ? `Veg${form.vegCount ? ", " + form.vegCount : ""}` : food === "nonveg" ? `Non-veg${form.nonVegCount ? ", " + form.nonVegCount : ""}` : food === "both" ? "Veg and non-veg" : food === "none" ? "Not needed" : "Do you need catering?"}>
               <div style={{ ...tileGrid, marginBottom:14 }}>
                 {[["none","Not needed"],["veg","Veg"],["nonveg","Non-Veg"],["both","Both"]].map(([id,l]) =>
                   <Tile key={id} compact label={l} selected={food===id} onClick={() => chooseFood(id)} />)}
               </div>
+              {(wantsVeg || wantsNonVeg) && (
+                <div style={{ marginBottom:16 }}>
+                  <div style={labelStyle}>Guests per meal *</div>
+                  <p style={{ fontSize:13, color:MUTED, margin:"0 0 10px" }}>Fill only the meals you need. Leave a meal empty if it's not needed.</p>
+                  <div role="table" aria-label="Guests per meal" style={{ border:`1px solid ${LINE}`, borderRadius:12, background:"#fff", overflow:"hidden" }}>
+                    <div role="row" style={{ display:"grid", gridTemplateColumns:`1.2fr ${wantsVeg ? "1fr " : ""}${wantsNonVeg ? "1fr" : ""}`, gap:8, padding:"10px 12px", background:"#FBF5EA", fontSize:13, fontWeight:600, color:MUTED }}>
+                      <span role="columnheader">Meal</span>
+                      {wantsVeg && <span role="columnheader">Veg guests</span>}
+                      {wantsNonVeg && <span role="columnheader">Non-veg guests</span>}
+                    </div>
+                    {MEALS.map(([id, label, icon]) => (
+                      <div role="row" key={id} style={{ display:"grid", gridTemplateColumns:`1.2fr ${wantsVeg ? "1fr " : ""}${wantsNonVeg ? "1fr" : ""}`, gap:8, padding:"8px 12px", alignItems:"center", borderTop:`1px solid ${LINE}` }}>
+                        <span role="rowheader" style={{ fontSize:15, color:INK }}>{icon} {label}</span>
+                        {wantsVeg && <input aria-label={`${label} veg guests`} inputMode="numeric" placeholder="e.g. 400" value={form.mealCounts[id].veg}
+                          onChange={e => setMealCount(id, "veg", e.target.value)}
+                          style={{ width:"100%", minWidth:0, border:`1.5px solid ${LINE}`, borderRadius:10, padding:"10px 10px", fontSize:16, fontFamily:"system-ui, sans-serif", boxSizing:"border-box", minHeight:44 }} />}
+                        {wantsNonVeg && <input aria-label={`${label} non-veg guests`} inputMode="numeric" placeholder="e.g. 200" value={form.mealCounts[id].nonveg}
+                          onChange={e => setMealCount(id, "nonveg", e.target.value)}
+                          style={{ width:"100%", minWidth:0, border:`1.5px solid ${LINE}`, borderRadius:10, padding:"10px 10px", fontSize:16, fontFamily:"system-ui, sans-serif", boxSizing:"border-box", minHeight:44 }} />}
+                      </div>
+                    ))}
+                  </div>
+                  {form.multiDay && <p style={{ fontSize:13, color:MUTED, margin:"8px 0 0" }}>If counts change day to day, add the details in "Anything we should know?" below.</p>}
+                </div>
+              )}
               {wantsVeg && (
                 <div style={{ marginBottom:14 }}>
-                  <label style={labelStyle}>Veg guests</label>
-                  <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginBottom:12 }}>
-                    {FOOD_COUNTS.map(c => <RadioPill key={"v"+c} small label={c} selected={form.vegCount===c} onClick={() => set("vegCount",c)} />)}
-                  </div>
                   <label style={labelStyle}>Veg menus (optional)</label>
                   <div style={{ display:"flex", gap:8, marginBottom:10, flexWrap:"wrap" }}>
                     {MENU_CATEGORIES.map(cat => (
@@ -848,10 +1028,6 @@ function App() {
               )}
               {wantsNonVeg && (
                 <div style={{ marginBottom:6 }}>
-                  <label style={labelStyle}>Non-veg guests</label>
-                  <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginBottom:8 }}>
-                    {FOOD_COUNTS.map(c => <RadioPill key={"nv"+c} small label={c} selected={form.nonVegCount===c} onClick={() => set("nonVegCount",c)} />)}
-                  </div>
                   <p style={{ fontSize:13, color:MUTED, margin:0 }}>We share non-veg menu options on WhatsApp.</p>
                 </div>
               )}
@@ -877,6 +1053,7 @@ function App() {
               <ReviewRow k="Name" v={form.name} />
               <ReviewRow k="WhatsApp" v={form.phone} />
               <ReviewRow k="Date" v={prettyDate} />
+              {form.multiDay && form.schedule.trim() && <ReviewRow k="Schedule" v={form.schedule.trim()} />}
               <ReviewRow k="Location" v={form.location} />
             </ReviewCard>
             <ReviewCard label="Venue and budget" onEdit={() => goTo(2)}>
@@ -886,7 +1063,11 @@ function App() {
             </ReviewCard>
             <ReviewCard label="Services &amp; food" onEdit={() => goTo(3)}>
               <ReviewRow k="Services" v={totalSelected ? `${totalSelected} selected` : "Suggest for me"} />
-              <ReviewRow k="Food" v={hasVeg && hasNonVeg ? `Veg ${form.vegCount}, non-veg ${form.nonVegCount}` : hasVeg ? `Veg, ${form.vegCount}` : hasNonVeg ? `Non-veg, ${form.nonVegCount}` : (food === "none" ? "Not needed" : "Not decided")} />
+              <ReviewRow k="Food" v={food === "none" ? "Not needed" : food === "both" ? "Veg and non-veg" : food === "veg" ? "Veg" : food === "nonveg" ? "Non-veg" : "Not decided"} />
+              {MEALS.map(([id, label]) => {
+                const v = parseInt(form.mealCounts[id].veg, 10) || 0, nv = parseInt(form.mealCounts[id].nonveg, 10) || 0;
+                return (v || nv) ? <ReviewRow key={id} k={label} v={[v ? `Veg ${v}` : "", nv ? `Non-veg ${nv}` : ""].filter(Boolean).join(", ") + " guests"} /> : null;
+              })}
               {vegMenuCount > 0 && <ReviewRow k="Veg menus" v={`${vegMenuCount} chosen`} />}
               {form.notes && <ReviewRow k="Notes" v={form.notes} />}
             </ReviewCard>
@@ -928,7 +1109,7 @@ function App() {
             {step === steps.length - 1 && (
               <button type="button" onClick={() => buildWhatsApp(false)} disabled={saving}
                 style={{ flex:1, background:"#0F7B45", border:"none", borderRadius:12, minHeight:52, fontSize:16, fontWeight:700, color:"#fff", cursor:"pointer", fontFamily:"inherit", opacity: saving ? 0.7 : 1 }}>
-                {saving ? "Saving your request…" : "Confirm My Request"}
+                {saving ? "Saving your request…" : (editing ? "Update My Request" : "Confirm My Request")}
               </button>
             )}
           </div>

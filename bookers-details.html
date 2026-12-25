@@ -22,6 +22,8 @@
 .search .input { padding-left: 38px; }
 .search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--muted); pointer-events: none; }
 .seg { display: inline-flex; background: var(--charcoal); border: 1px solid var(--mid); border-radius: var(--radius-sm); padding: 3px; gap: 2px; }
+.btn-danger { color: #FF8A80 !important; border-color: rgba(255,138,128,.45) !important; }
+.btn-danger:hover { background: rgba(255,138,128,.12) !important; }
 .seg button { background: transparent; border: 0; color: var(--dim); font-size: 12px; padding: 7px 12px; border-radius: 6px; cursor: pointer; white-space: nowrap; transition: background .15s, color .15s; }
 .seg button:hover { color: var(--white); }
 .seg button.on { background: rgba(201, 168, 76, .16); color: var(--gold); font-weight: 600; }
@@ -186,6 +188,7 @@
       <button class="btn-ui btn-sm" id="orderBtn" type="button"></button>
       <button class="btn-ui btn-sm" id="alertBtn" type="button">🔔 New-lead alerts</button>
       <button class="btn-ui btn-sm" id="clearBtn" type="button">Clear filters</button>
+      <button class="btn-ui btn-sm" id="trashBtn" type="button" hidden aria-pressed="false">🗑 Deleted</button>
     </div>
   </section>
 
@@ -222,12 +225,24 @@
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var L = window.MaxxLeads;
 
-  var leads = [];
+  var leads = [];      // what the page shows: active leads, or the trash when viewing it
+  var allLeads = [];   // everything loaded, including soft-deleted test data
   var me = null;
   var channel = null;
   var drawerId = null;
   var drawerActivity = [];
-  var filters = { q: '', status: 'all', channel: 'all', basis: 'received', range: 'all', from: '', to: '', order: 'desc' };
+  var filters = { q: '', status: 'all', channel: 'all', basis: 'received', range: 'all', from: '', to: '', order: 'desc', trash: false };
+  function canManage() { return !!me && ['platform_owner', 'superadmin', 'opsadmin'].indexOf(me.role) !== -1; }
+  function applyTrashView() {
+    leads = allLeads.filter(function (l) { return filters.trash ? !!l.deletedAt : !l.deletedAt; });
+    var nTrash = allLeads.filter(function (l) { return l.deletedAt; }).length;
+    var tb = $('trashBtn');
+    if (tb) {
+      tb.hidden = !canManage() && !filters.trash;
+      tb.textContent = filters.trash ? '← Back to leads' : '🗑 Deleted (' + nTrash + ')';
+      tb.setAttribute('aria-pressed', String(filters.trash));
+    }
+  }
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -446,7 +461,7 @@
     var sub = l.status === 'Incomplete'
       ? (l.superseded ? 'Later booking from the same number' : 'Stopped at ' + stepName(l.lastStep))
       : (l.personName ? 'For ' + l.personName : L.formatPhone(l.phone));
-    var when = [l.date ? fmtDay(l.date) : 'No event date', l.location].filter(Boolean).join(', ');
+    var when = [l.date ? fmtDay(l.date) + (l.endDate ? ' to ' + fmtDay(l.endDate) : '') : 'No event date', l.location].filter(Boolean).join(', ');
     return '<article class="lead" data-id="' + esc(l.id) + '" data-action="open" tabindex="0" aria-label="' + esc(l.name) + ', ' + esc(l.status) + '">' +
       '<div><div class="lead-name">' + (l.status === 'New' ? '<span class="dot-new" title="Needs a reply"></span>' : '') + esc(l.name) +
         ' <span class="' + pillClass(l.status) + '">' + esc(l.status) + '</span></div>' +
@@ -467,8 +482,14 @@
 
     var shown = leads.filter(matches);
     var basisWord = filters.basis === 'event' ? 'event date' : 'date received';
-    $('countLine').textContent = leads.length ? shown.length + ' of ' + leads.length + ' leads, grouped by ' + basisWord : '';
+    $('countLine').textContent = filters.trash
+      ? (leads.length ? 'Deleted leads: ' + shown.length + ' of ' + leads.length + '. Open one to restore it.' : '')
+      : (leads.length ? shown.length + ' of ' + leads.length + ' leads, grouped by ' + basisWord : '');
 
+    if (!leads.length && filters.trash) {
+      $('list').innerHTML = '<div class="empty"><div class="empty-title">Nothing deleted</div><p class="empty-desc">Leads you delete (like test entries) appear here and can be restored.</p></div>';
+      return;
+    }
     if (!leads.length) {
       $('list').innerHTML = '<div class="empty"><div class="empty-title">No leads yet</div><p class="empty-desc">When someone submits the booking form, their request appears here. You can also add one by hand.</p><a class="btn-ui" href="manual-entry.html">Add a lead</a></div>';
       return;
@@ -493,7 +514,8 @@
       if (!silent) {
         $('list').innerHTML = '<div class="skeleton" style="height:64px;margin-bottom:10px"></div><div class="skeleton" style="height:64px;margin-bottom:10px"></div><div class="skeleton" style="height:64px"></div>';
       }
-      leads = await L.listLeads();
+      allLeads = await L.listLeads();
+      applyTrashView();
       markSuperseded();
       render();
       if (drawerId) {
@@ -512,7 +534,7 @@
   async function changeChannel(id, channel) {
     try {
       var saved = await L.updateLeadChannel(id, channel);
-      leads = leads.map(function (x) { return x.id === id ? Object.assign({}, x, { channel: saved.channel }) : x; });
+      allLeads.forEach(function (x) { if (x.id === id) x.channel = saved.channel; });
       toast('Channel saved: ' + L.channelLabel(saved.channel), 'ok');
       render();
     } catch (e) {
@@ -540,6 +562,48 @@
     if (drawerId === id) { await refreshActivity(); renderDrawer(); }
   }
 
+  async function trashLead(id, del) {
+    var l = findLead(id); if (!l) return;
+    if (del && !confirm('Delete ' + l.name + ' (' + (l.quoteCode || '') + ')? It will be hidden from your leads and can be restored from Deleted.')) return;
+    try {
+      var r = del ? await L.softDeleteLead(id) : await L.restoreLead(id);
+      allLeads.forEach(function (x) { if (x.id === id) x.deletedAt = (r && r.deleted_at) || ''; });
+      toast(del ? l.name + ' moved to Deleted.' : l.name + ' restored.', 'ok');
+      closeDrawer();
+      applyTrashView();
+      render();
+    } catch (e) {
+      var m = (e && e.message) || String(e);
+      toast((del ? 'Could not delete: ' : 'Could not restore: ') + (m.indexOf('not_allowed') !== -1 ? 'only admins can do this.' : m), 'err');
+    }
+  }
+
+  function editLinkMessage(l, url) {
+    var first = String(l.name || '').trim().split(' ')[0] || 'there';
+    return 'Hi ' + first + ', this is MAXX Events & Planners. You can update your event requirements (date, venue, budget, services, food) any time using this private link:\n' + url +
+      '\n\nIt updates your request ' + (l.quoteCode || '') + ' directly. Please don\'t share this link.';
+  }
+
+  async function editLink(regenerate, how) {
+    var l = findLead(drawerId); if (!l) return;
+    try {
+      var r = await L.getEditToken(l.id, regenerate);
+      var url = L.clientEditUrl(r.token);
+      if (how === 'wa') {
+        var msg = editLinkMessage(l, url);
+        window.open(L.whatsappUrl(l.phone, msg), '_blank');
+        L.logWhatsApp(l.id, 'edit_link', msg).catch(function () {});
+        toast('WhatsApp opened with the edit link. Press Send.', 'ok');
+      } else {
+        try { await navigator.clipboard.writeText(url); toast(regenerate ? 'New link made and copied. The old link no longer works.' : 'Client edit link copied.', 'ok'); }
+        catch (_) { window.prompt('Copy this link:', url); }
+      }
+      await refreshActivity(); renderDrawer();
+    } catch (e) {
+      toast('Could not make the link: ' + ((e && e.message) || e), 'err');
+    }
+  }
+
   async function refreshActivity() {
     try { drawerActivity = await L.listActivity(drawerId); } catch (e) { drawerActivity = []; console.error(e); }
   }
@@ -552,6 +616,10 @@
     else if (a.kind === 'whatsapp') title = 'WhatsApp opened' + (a.template ? ' · ' + esc(a.template) : '');
     else if (a.kind === 'note') title = 'Note';
     else if (a.kind === 'call') title = 'Call';
+    else if (a.kind === 'deleted') title = 'Moved to Deleted';
+    else if (a.kind === 'restored') title = 'Restored from Deleted';
+    else if (a.kind === 'client_edit') title = '<b>Client updated their requirements</b>';
+    else if (a.kind === 'edit_link') title = esc(a.note || 'Client edit link made');
     else title = 'Lead created';
     var body = a.kind === 'whatsapp' && a.message ? '<div class="t-msg">' + esc(a.message) + '</div>' : (a.kind === 'note' ? '<div class="t-msg">' + esc(a.note) + '</div>' : '');
     return '<li class="k-' + esc(a.kind) + '"><div>' + title + '</div><div class="t-meta">' + esc(fmtDateTime(a.created_at)) + who + '</div>' + body + '</li>';
@@ -591,16 +659,23 @@
       '</div>' +
       (l.utm && l.utm.utm_campaign ? '<p class="cell-sub" style="margin:8px 0 0">Ad campaign: ' + esc(l.utm.utm_campaign) + '</p>' : '') + '</div>' +
 
+      (l.deletedAt ? '<div class="banner banner-error"><strong>Deleted</strong> ' + esc(fmtDateTime(l.deletedAt)) + '. It is hidden from your leads list.' + (canManage() ? ' Use Restore below to bring it back.' : '') + '</div>' : '') +
+      (l.clientEditedAt ? '<div class="banner"><strong>Client updated this request</strong> ' + esc(fmtDateTime(l.clientEditedAt)) + ' (' + esc(ago(l.clientEditedAt)) + ').</div>' : '') +
       (l.status === 'Incomplete' ? '<div class="banner"><strong>Not confirmed.</strong> ' + (l.superseded ? 'This number made a later booking, so this draft can probably be ignored.' : 'The customer left the form at ' + esc(stepName(l.lastStep)) + '. Send the "complete your booking" message.') + '</div>' : '') +
       (l.phoneE164 ? '' : '<div class="banner banner-error">This phone number looks invalid, so WhatsApp can\'t be opened.</div>') +
 
       '<div class="section"><dl class="facts-grid">' +
-        fact('Event', l.eventType) + fact('Event date', l.date ? fmtDay(l.date) : '') +
+        fact('Event', l.eventType) + fact(l.endDate ? 'Event dates' : 'Event date', l.date ? fmtDay(l.date) + (l.endDate ? ' to ' + fmtDay(l.endDate) : '') : '') +
         fact('Location', l.location) + fact('Venue', [l.venueType, l.venueNote].filter(Boolean).join(', ')) +
-        fact('Budget', l.budget) + fact('Guests', [l.vegCount ? 'Veg ' + l.vegCount : '', l.nonVegCount ? 'Non-veg ' + l.nonVegCount : ''].filter(Boolean).join(', ')) +
+        fact('Budget', l.budget) + fact('Guests', l.mealCounts && Object.keys(l.mealCounts).length
+          ? ['breakfast', 'lunch', 'dinner'].filter(function (m) { return l.mealCounts[m]; }).map(function (m) {
+              var c = l.mealCounts[m]; return m.charAt(0).toUpperCase() + m.slice(1) + ': ' + [c.veg ? 'Veg ' + c.veg : '', c.nonveg ? 'Non-veg ' + c.nonveg : ''].filter(Boolean).join(', ');
+            }).join(' · ')
+          : [l.vegCount ? 'Veg ' + l.vegCount : '', l.nonVegCount ? 'Non-veg ' + l.nonVegCount : ''].filter(Boolean).join(', ')) +
         fact('For', l.personName) + fact('Received', fmtDateTime(l.submittedAt) + ' (' + ago(l.submittedAt) + ')') +
         (l.lastContactedAt ? fact('Last WhatsApp', fmtDateTime(l.lastContactedAt)) : '') + fact('Reference', l.quoteCode) +
       '</dl></div>' +
+      (l.schedule ? '<div class="section"><h3 class="section-title">Day-wise schedule</h3><p style="white-space:pre-wrap;font-size:14px;color:var(--dim);margin:0">' + esc(l.schedule) + '</p></div>' : '') +
       (svc ? '<div class="section"><h3 class="section-title">Services (' + (l.servicesCount || 0) + ')</h3>' + svc + '</div>' : '') +
       (menus ? '<div class="section"><h3 class="section-title">Veg menus</h3>' + menus + '</div>' : '') +
       (l.notes ? '<div class="section"><h3 class="section-title">Customer notes</h3><p style="white-space:pre-wrap;font-size:14px;color:var(--dim);margin:0">' + esc(l.notes) + '</p></div>' : '') +
@@ -614,11 +689,22 @@
         '<p class="wa-hint">Press Send in WhatsApp. The lead is logged as contacted.</p>' +
       '</div></details></div>' +
 
+      (l.deletedAt ? '' : '<div class="section"><h3 class="section-title">Client edit link</h3>' +
+        '<p class="cell-sub" style="margin:0 0 10px">A private link for this client only. They can change their event, date, venue, budget, services and food, and it updates this same lead (' + esc(l.quoteCode || '') + ').</p>' +
+        '<div class="row-gap"><button class="btn-ui btn-wa btn-solid btn-sm" id="editLinkWa" type="button"' + (l.phoneE164 ? '' : ' disabled') + '>Send link on WhatsApp</button>' +
+        '<button class="btn-ui btn-sm" id="editLinkCopy" type="button">Copy link</button>' +
+        '<button class="btn-ui btn-sm" id="editLinkNew" type="button">Make new link</button></div></div>') +
+
       '<div class="section"><h3 class="section-title">Activity</h3>' +
         '<div class="field"><label class="sr-only" for="noteIn">Add a note</label><textarea class="textarea" id="noteIn" style="min-height:70px" placeholder="Add an internal note: call summary, price discussed…"></textarea></div>' +
         '<div class="row-gap" style="margin-bottom:16px"><button class="btn-ui btn-sm" id="noteBtn" type="button">Save note</button></div>' +
         (drawerActivity.length ? '<ul class="timeline">' + drawerActivity.map(activityHtml).join('') + '</ul>' : '<p class="cell-sub">No activity yet.</p>') +
-      '</div>';
+      '</div>' +
+      (canManage() ? '<div class="section"><h3 class="section-title">' + (l.deletedAt ? 'Restore' : 'Delete') + '</h3>' +
+        (l.deletedAt
+          ? '<button class="btn-ui btn-sm" id="restoreBtn" type="button">↺ Restore this lead</button>'
+          : '<p class="cell-sub" style="margin:0 0 10px">For test entries or spam. The lead is hidden, not erased, and can be restored from Deleted.</p><button class="btn-ui btn-sm btn-danger" id="deleteBtn" type="button">🗑 Delete lead</button>') +
+      '</div>' : '');
 
     var ta = $('waMsg');
     if (ta) ta.addEventListener('input', function () { ta.dataset.dirty = '1'; });
@@ -775,6 +861,7 @@
       $('q').value = ''; $('dFrom').value = ''; $('dTo').value = ''; render();
     }
     $('clearBtn').addEventListener('click', resetFilters);
+    $('trashBtn').addEventListener('click', function () { filters.trash = !filters.trash; filters.status = 'all'; applyTrashView(); render(); });
     $('refreshBtn').addEventListener('click', function () { load(false); });
     $('exportBtn').addEventListener('click', exportCsv);
     $('toolsMenu').addEventListener('click', function (e) {
@@ -812,6 +899,13 @@
     });
     $('dBody').addEventListener('click', function (e) {
       if (e.target.id === 'waSend') sendWhatsApp();
+      if (e.target.id === 'deleteBtn') trashLead(drawerId, true);
+      if (e.target.id === 'restoreBtn') trashLead(drawerId, false);
+      if (e.target.id === 'editLinkCopy') editLink(false, 'copy');
+      if (e.target.id === 'editLinkWa') editLink(false, 'wa');
+      if (e.target.id === 'editLinkNew') {
+        if (confirm('Make a new link? The old link will stop working.')) editLink(true, 'copy');
+      }
       if (e.target.id === 'waJump') { var d = document.querySelector('#composeSec details'); if (d) { d.open = true; } var m = $('waMsg'); if (m) { m.focus(); m.scrollIntoView({ block: 'center' }); } }
       if (e.target.id === 'waCopy') {
         var txt = $('waMsg').value;
