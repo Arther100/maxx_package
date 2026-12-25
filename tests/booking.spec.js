@@ -262,3 +262,33 @@ test('guests can differ per meal (breakfast, lunch, dinner) for veg and non-veg'
   expect(p.veg_count).toBe('B400 L150 D500');
   expect(p.non_veg_count).toBe('L50 D300');
 });
+
+test('return gifts and printed invitations ask for a count, and the WhatsApp quote uses the new layout', async ({ page }) => {
+  const calls = await blockLiveServices(page, {
+    onRpc: (name) => name === 'create_public_lead' ? { id: 'x', quote_code: 'MX-QTY', status: 'New' } : { quote_code: 'D', token: 't' },
+  });
+  await page.goto('/booking_form/');
+  await fillToExtras(page);
+  const next = page.getByRole('button', { name: /^Continue$/ });
+  await page.getByRole('button', { name: /Return Gift Bags/ }).click();
+  await page.getByRole('button', { name: /Printed Invitation Card/ }).click();
+  await page.getByRole('button', { name: 'Not needed', exact: true }).click();
+  await expect(page.getByText('Enter how many return gifts / thambulam you need.')).toBeVisible();
+  await expect(next).toHaveAttribute('aria-disabled', 'true');
+  await page.getByLabel('Return gifts / thambulam bags *').fill('500');
+  await expect(page.getByText('Enter how many printed invitations you need.')).toBeVisible();
+  await page.getByLabel('Printed invitations *').fill('800');
+  await expect(next).toHaveAttribute('aria-disabled', 'false');
+  await next.click();
+  await expect(page.locator('text=Printed invitations').locator('..')).toContainText('800');
+  const waReq = page.waitForRequest(/wa\.me/);
+  await page.getByRole('button', { name: /Confirm My Request/ }).click();
+  const msg = decodeURIComponent(new URL((await waReq).url()).searchParams.get('text') || '');
+  expect(msg).toContain('*MAXX Events & Planners*');
+  expect(msg).toContain('Ref: *MX-QTY*');
+  expect(msg).toContain('🎁 Return gifts / thambulam: 500');
+  expect(msg).toContain('💌 Printed invitations: 800');
+  expect(msg).not.toContain('╔');
+  const p = calls.find((c) => c.name === 'create_public_lead').body.payload;
+  expect(p.extra_counts).toEqual({ return_gifts: 500, printed_invitations: 800 });
+});

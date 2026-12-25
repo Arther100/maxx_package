@@ -23,6 +23,8 @@ alter table public.leads add column if not exists event_end_date date;
 alter table public.leads add column if not exists event_schedule text;
 -- Guests per meal: {"breakfast":{"veg":400,"nonveg":0},"lunch":{...},"dinner":{...}}
 alter table public.leads add column if not exists meal_counts jsonb;
+-- Quantities asked for some services: {"return_gifts":500,"printed_invitations":800}
+alter table public.leads add column if not exists extra_counts jsonb;
 
 create unique index if not exists idx_leads_edit_token on public.leads(edit_token) where edit_token is not null;
 create index if not exists idx_leads_deleted_at on public.leads(deleted_at);
@@ -183,6 +185,7 @@ begin
     'event_end_date', v_lead.event_end_date,
     'event_schedule', v_lead.event_schedule,
     'meal_counts', v_lead.meal_counts,
+    'extra_counts', v_lead.extra_counts,
     'location', v_lead.location,
     'venue_type', v_lead.venue_type,
     'venue_note', v_lead.venue_note,
@@ -223,7 +226,7 @@ begin
 
   update public.leads set
     name = f.name, phone = f.phone, person_name = f.person_name, event_type = f.event_type,
-    event_date = f.event_date, event_end_date = f.event_end_date, event_schedule = f.event_schedule, meal_counts = f.meal_counts,
+    event_date = f.event_date, event_end_date = f.event_end_date, event_schedule = f.event_schedule, meal_counts = f.meal_counts, extra_counts = f.extra_counts,
     location = f.location, venue_type = f.venue_type,
     venue_note = f.venue_note, budget = f.budget, services_count = f.services_count,
     non_veg_count = f.non_veg_count, veg_count = f.veg_count, notes = f.notes,
@@ -285,6 +288,12 @@ begin
   from jsonb_each(case when jsonb_typeof(coalesce(payload->'meal_counts', payload->'mealCounts')) = 'object'
                        then coalesce(payload->'meal_counts', payload->'mealCounts') else '{}'::jsonb end) as m
   where m.key in ('breakfast', 'lunch', 'dinner') and jsonb_typeof(m.value) = 'object';
+  -- Service quantities: only known keys, whole numbers 1..100000.
+  select nullif(coalesce(jsonb_object_agg(e.key, least(public.safe_int(e.value, 0), 100000)), '{}'::jsonb), '{}'::jsonb)
+    into r.extra_counts
+  from jsonb_each_text(case when jsonb_typeof(coalesce(payload->'extra_counts', payload->'extraCounts')) = 'object'
+                            then coalesce(payload->'extra_counts', payload->'extraCounts') else '{}'::jsonb end) as e
+  where e.key in ('return_gifts', 'printed_invitations') and public.safe_int(e.value, 0) > 0;
   r.location := left(nullif(trim(coalesce(payload->>'location', '')), ''), 200);
   r.venue_type := left(nullif(trim(coalesce(payload->>'venue_type', payload->>'venueType', '')), ''), 100);
   r.venue_note := left(nullif(trim(coalesce(payload->>'venue_note', payload->>'venueNote', payload->>'venueName', '')), ''), 200);
@@ -352,7 +361,7 @@ begin
       if v_row.status = 'Incomplete' then
         update public.leads set
           name = f.name, phone = f.phone, person_name = f.person_name, event_type = f.event_type,
-          event_date = f.event_date, event_end_date = f.event_end_date, event_schedule = f.event_schedule, meal_counts = f.meal_counts, location = f.location, venue_type = f.venue_type,
+          event_date = f.event_date, event_end_date = f.event_end_date, event_schedule = f.event_schedule, meal_counts = f.meal_counts, extra_counts = f.extra_counts, location = f.location, venue_type = f.venue_type,
           venue_note = f.venue_note, budget = f.budget, services_count = f.services_count,
           non_veg_count = f.non_veg_count, veg_count = f.veg_count, notes = f.notes,
           veg_menus = f.veg_menus, services = f.services,
@@ -383,12 +392,12 @@ begin
   v_hash := encode(sha256(convert_to(v_token, 'UTF8')), 'hex');
 
   insert into public.leads (
-    organization_id, quote_code, name, phone, person_name, event_type, event_date, event_end_date, event_schedule, meal_counts, location,
+    organization_id, quote_code, name, phone, person_name, event_type, event_date, event_end_date, event_schedule, meal_counts, extra_counts, location,
     venue_type, venue_note, budget, services_count, non_veg_count, veg_count, notes,
     veg_menus, services, status, source, submitted_at, last_step, draft_token_hash, channel, utm
   ) values (
     v_org_id, public.gen_lead_quote_code(v_org_id), f.name, f.phone, f.person_name, f.event_type,
-    f.event_date, f.event_end_date, f.event_schedule, f.meal_counts, f.location, f.venue_type, f.venue_note, f.budget, f.services_count,
+    f.event_date, f.event_end_date, f.event_schedule, f.meal_counts, f.extra_counts, f.location, f.venue_type, f.venue_note, f.budget, f.services_count,
     f.non_veg_count, f.veg_count, f.notes, f.veg_menus, f.services,
     'Incomplete', 'form', now(), f.last_step, v_hash, f.channel, f.utm
   ) returning * into v_row;
@@ -439,7 +448,7 @@ begin
     if v_row.id is not null then
       update public.leads set
         name = f.name, phone = f.phone, person_name = f.person_name, event_type = f.event_type,
-        event_date = f.event_date, event_end_date = f.event_end_date, event_schedule = f.event_schedule, meal_counts = f.meal_counts, location = f.location, venue_type = f.venue_type,
+        event_date = f.event_date, event_end_date = f.event_end_date, event_schedule = f.event_schedule, meal_counts = f.meal_counts, extra_counts = f.extra_counts, location = f.location, venue_type = f.venue_type,
         venue_note = f.venue_note, budget = f.budget, services_count = f.services_count,
         non_veg_count = f.non_veg_count, veg_count = f.veg_count, notes = f.notes,
         veg_menus = f.veg_menus, services = f.services,
@@ -464,12 +473,12 @@ begin
   end if;
 
   insert into public.leads (
-    organization_id, quote_code, name, phone, person_name, event_type, event_date, event_end_date, event_schedule, meal_counts, location,
+    organization_id, quote_code, name, phone, person_name, event_type, event_date, event_end_date, event_schedule, meal_counts, extra_counts, location,
     venue_type, venue_note, budget, services_count, non_veg_count, veg_count, notes,
     veg_menus, services, status, source, submitted_at, last_step, channel, utm
   ) values (
     v_org_id, public.gen_lead_quote_code(v_org_id), f.name, f.phone, f.person_name, f.event_type,
-    f.event_date, f.event_end_date, f.event_schedule, f.meal_counts, f.location, f.venue_type, f.venue_note, f.budget, f.services_count,
+    f.event_date, f.event_end_date, f.event_schedule, f.meal_counts, f.extra_counts, f.location, f.venue_type, f.venue_note, f.budget, f.services_count,
     f.non_veg_count, f.veg_count, f.notes, f.veg_menus, f.services,
     'New', 'form', now(), 6, f.channel, f.utm
   ) returning * into v_row;

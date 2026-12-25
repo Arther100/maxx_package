@@ -47,29 +47,74 @@ function hasNonVegCatering(form) {
   return !!form.nonVegCount;
 }
 
-function formatFoodWhatsAppBlock(form, vegMenuCount) {
-  const lines = [];
-  const mc = form.mealCounts || {};
-  const perMeal = MEALS.map(([id, label, icon]) => {
-    const v = parseInt((mc[id] || {}).veg, 10) || 0, nv = parseInt((mc[id] || {}).nonveg, 10) || 0;
-    if (!v && !nv) return null;
-    return `   ${icon} ${label.padEnd(9)}: ` + [v ? `Veg ${v}` : "", nv ? `Non-veg ${nv}` : ""].filter(Boolean).join(" · ");
-  }).filter(Boolean);
-  if (perMeal.length) { lines.push("👥 Guests per meal"); perMeal.forEach(l => lines.push(l)); }
-  if (hasVegCatering(form, vegMenuCount)) {
-    if (!perMeal.length) lines.push(`🥦 Veg Guests   : ${form.vegCount}`);
-    else lines.push("🥦 Veg menus");
+
+// WhatsApp quote message: short lines, bold headings, no column padding (it never lines up on phones).
+const GIFT_CAT = "🎁 Gifts & Thambulam";
+const INVITE_CAT = "💌 Invitations";
+const PRINTED_INVITE = "Printed Invitation Card";
+function niceDate(ymd, withDay) {
+  if (!ymd) return "";
+  const d = new Date(ymd + "T00:00:00");
+  return d.toLocaleDateString("en-IN", withDay ? { weekday:"short", day:"numeric", month:"short", year:"numeric" } : { day:"numeric", month:"short", year:"numeric" });
+}
+function buildQuoteMessage({ form, code, editing, food, eventLabel, venueLabel, budget, totalSelected }) {
+  const L = [];
+  const sec = (title) => { L.push(""); L.push(`*${title}*`); };
+  L.push("*MAXX Events & Planners*");
+  L.push(editing ? "🔄 Updated quote request" : "✨ New quote request");
+  L.push(`Ref: *${code}*`);
+
+  sec("👤 Client");
+  L.push(form.name);
+  L.push(`📱 ${form.phone}`);
+  if (form.personName) L.push(`🎉 For: ${form.personName}`);
+
+  sec("📅 Event");
+  L.push(eventLabel);
+  if (form.multiDay && form.endDate) {
+    const days = Math.round((new Date(form.endDate) - new Date(form.date)) / 864e5) + 1;
+    L.push(`🗓️ ${niceDate(form.date)} – ${niceDate(form.endDate)} (${days} days)`);
+    form.schedule.split("\n").map(x => x.trim()).filter(Boolean).forEach(x => L.push(`   • ${x}`));
+  } else {
+    L.push(`🗓️ ${niceDate(form.date, true)}`);
+  }
+  L.push(`📍 ${form.location}`);
+  L.push([venueLabel, form.venueNote].filter(Boolean).join(" · "));
+  L.push(`💰 ${budget}`);
+
+  sec("🍽️ Food");
+  if (food === "none" || !food) L.push("Not needed");
+  else {
+    L.push(food === "both" ? "Veg & Non-veg" : food === "veg" ? "Veg" : "Non-veg");
+    MEALS.forEach(([id, label, icon]) => {
+      const c = (form.mealCounts || {})[id] || {};
+      const v = parseInt(c.veg, 10) || 0, nv = parseInt(c.nonveg, 10) || 0;
+      if (v || nv) L.push(`${icon} ${label}: ` + [v ? `Veg ${v}` : "", nv ? `Non-veg ${nv}` : ""].filter(Boolean).join(" · "));
+    });
     MENU_CATEGORIES.forEach(cat => {
       const sel = (form.vegMenus || {})[cat.id] || [];
-      if (sel.length) lines.push(`   ${cat.icon} ${cat.label}: ${sel.join(", ")}`);
+      if (sel.length) L.push(`   Veg menu (${cat.label}): ${sel.join(", ")}`);
     });
+    if (food === "nonveg" || food === "both") L.push("   Non-veg menu: we will share options");
   }
-  if (hasNonVegCatering(form)) {
-    if (!perMeal.length) lines.push(`🍖 Non-Veg      : ${form.nonVegCount}`);
-    lines.push(`   (Non-veg menu — MAXX team will confirm options)`);
+
+  const gifts = parseInt(form.giftCount, 10) || 0, invites = parseInt(form.inviteCount, 10) || 0;
+  if (gifts || invites) {
+    sec("🔢 Quantities");
+    if (gifts) L.push(`🎁 Return gifts / thambulam: ${gifts}`);
+    if (invites) L.push(`💌 Printed invitations: ${invites}`);
   }
-  if (!lines.length) lines.push("  Not specified");
-  return lines.join("\n");
+
+  sec(`✅ Services (${totalSelected})`);
+  const cats = Object.entries(form.selected || {}).filter(([, items]) => items.length);
+  if (!cats.length) L.push("To be suggested");
+  cats.forEach(([cat, items]) => L.push(`${cat}: ${items.join(", ")}`));
+
+  if (form.notes && form.notes.trim()) { sec("📝 Notes"); L.push(form.notes.trim()); }
+
+  L.push("");
+  L.push("_Sent from maxxeventsplanners.in_");
+  return L.join("\n");
 }
 
 const EVENT_TYPES = [
@@ -427,6 +472,8 @@ function formFromLead(d) {
     multiDay: !!(d.event_end_date || d.event_schedule),
     endDate: d.event_end_date ? String(d.event_end_date).slice(0, 10) : "",
     schedule: d.event_schedule || "",
+    giftCount: d.extra_counts && d.extra_counts.return_gifts ? String(d.extra_counts.return_gifts) : "",
+    inviteCount: d.extra_counts && d.extra_counts.printed_invitations ? String(d.extra_counts.printed_invitations) : "",
     mealCounts: (() => {
       const m = emptyMealCounts(), src = d.meal_counts || {};
       MEALS.forEach(([id]) => { if (src[id]) m[id] = { veg: src[id].veg ? String(src[id].veg) : "", nonveg: src[id].nonveg ? String(src[id].nonveg) : "" }; });
@@ -470,6 +517,7 @@ function App() {
     customBudget: "", quoteCode: "",
     multiDay: false, endDate: "", schedule: "",
     mealCounts: emptyMealCounts(),
+    giftCount: "", inviteCount: "",
   });
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -585,6 +633,7 @@ function App() {
       endDate: form.multiDay ? form.endDate : "",
       schedule: form.multiDay ? form.schedule.trim() : "",
       mealCounts: mealCountsForSave(form.mealCounts),
+      extraCounts: extraCountsForSave(),
       location: form.location,
       venueType: selectedVenue?.label || form.venueType,
       venueNote: form.venueNote || "",
@@ -629,52 +678,12 @@ function App() {
       }
     }
 
-    const personLabel =
-      form.eventType === "puberty" ? "Girl's Name" :
-      form.eventType === "wedding" ? "Bride / Groom Name" :
-      form.eventType === "birthday" ? "Birthday Person" : "Person's Name";
-
-    const servicesBlock = Object.entries(form.selected)
-      .filter(([, items]) => items.length > 0)
-      .map(([cat, items]) => `  ${cat}\n${items.map(i => `    ➤ ${i}`).join("\n")}`)
-      .join("\n\n");
-
-    const msg = [
-      `╔══════════════════════════╗`,
-      `      🌟 MAXX EVENTS 🌟`,
-      editing ? `    Updated Quote Request` : `      New Quote Request`,
-      `╚══════════════════════════╝`,
-      ``,
-      `🔖 *Quote Code  : ${code}*`,
-      ``,
-      `📋 *CLIENT DETAILS*`,
-      `┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄`,
-      `👤 Name         : ${form.name}`,
-      `📱 WhatsApp     : ${form.phone}`,
-      `🎂 ${personLabel.padEnd(14)}: ${form.personName || "—"}`,
-      ``,
-      `📅 *EVENT INFO*`,
-      `┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄`,
-      `🎊 Event Type   : ${selectedEvent?.label || form.eventType}`,
-      form.multiDay && form.endDate ? `📅 Event Dates  : ${form.date} to ${form.endDate}` : `📅 Event Date   : ${form.date}`,
-      form.multiDay && form.schedule.trim() ? `🗓️ Schedule     :\n${form.schedule.trim().split("\n").map(x => "    ➤ " + x.trim()).filter(x => x.trim() !== "➤").join("\n")}` : null,
-      `📍 Location     : ${form.location}`,
-      `🏛️ Venue Type   : ${selectedVenue?.label || form.venueType}`,
-      form.venueNote ? `🏠 Venue Name   : ${form.venueNote}` : null,
-      `💰 Budget       : ${budgetDisplay}`,
-      ``,
-      `✅ *SELECTED SERVICES* (${totalSelected} items)`,
-      `┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄`,
-      servicesBlock || "  No services selected",
-      ``,
-      `🍽️ *CATERING & MENUS*`,
-      `┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄`,
-      formatFoodWhatsAppBlock(form, vegMenuCount),
-      form.notes ? `\n📝 *SPECIAL NOTES*\n┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄\n${form.notes}` : null,
-      ``,
-      `━━━━━━━━━━━━━━━━━━━━━━━━`,
-      `_Sent via MAXX Events Booking Form_`,
-    ].filter(v => v !== null).join("\n");
+    const msg = buildQuoteMessage({
+      form, code, editing, food,
+      eventLabel: selectedEvent?.label || form.eventType,
+      venueLabel: selectedVenue?.label || form.venueType,
+      budget: budgetDisplay, totalSelected,
+    });
 
     // 2) Backup copy to the Google Sheet (write-only, fire and forget).
     if (SHEETS_URL && !skipDb && !editing) {
@@ -725,7 +734,7 @@ function App() {
     const data = {
       name: form.name.trim(), phone: form.phone.trim(), personName: form.personName || "",
       eventType: selectedEvent?.label || form.eventType, date: form.date, location: form.location,
-      endDate: form.multiDay ? form.endDate : "", schedule: form.multiDay ? form.schedule.trim() : "", mealCounts: mealCountsForSave(form.mealCounts),
+      endDate: form.multiDay ? form.endDate : "", schedule: form.multiDay ? form.schedule.trim() : "", mealCounts: mealCountsForSave(form.mealCounts), extraCounts: extraCountsForSave(),
       venueType: selectedVenue?.label || form.venueType, venueNote: form.venueNote || "",
       budget: budgetDisplay, servicesCount: totalSelected,
       nonVegCount: form.nonVegCount || "", vegCount: form.vegCount || "",
@@ -761,6 +770,12 @@ function App() {
         vegMenus: keepVeg ? f.vegMenus : emptyVegMenus() };
     });
   };
+  const extraCountsForSave = () => {
+    const out = {};
+    if (((form.selected || {})[GIFT_CAT] || []).length && parseInt(form.giftCount, 10) > 0) out.return_gifts = parseInt(form.giftCount, 10);
+    if (((form.selected || {})[INVITE_CAT] || []).includes(PRINTED_INVITE) && parseInt(form.inviteCount, 10) > 0) out.printed_invitations = parseInt(form.inviteCount, 10);
+    return out;
+  };
   const setMealCount = (meal, kind, val) => {
     const clean = String(val).replace(/[^0-9]/g, "").slice(0, 5);
     setForm(f => {
@@ -773,7 +788,10 @@ function App() {
   const detailsOk = form.name.trim().length >= 2 && window.MaxxLeads.isValidPhone(form.phone) && datesOk && form.location.trim();
   const budgetOk = form.budget && (form.budget !== "₹15,00,000+" || form.customBudget.trim());
   const foodOk = !!food && (!wantsVeg || !!form.vegCount) && (!wantsNonVeg || !!form.nonVegCount);
-  const extrasOk = totalSelected > 0 && foodOk;
+  const needGifts = ((form.selected || {})[GIFT_CAT] || []).length > 0;
+  const needInvites = ((form.selected || {})[INVITE_CAT] || []).includes(PRINTED_INVITE);
+  const qtyOk = (!needGifts || parseInt(form.giftCount, 10) > 0) && (!needInvites || parseInt(form.inviteCount, 10) > 0);
+  const extrasOk = totalSelected > 0 && qtyOk && foodOk;
 
   const canNext = () => {
     if (step === 0) return !!form.eventType;
@@ -795,6 +813,8 @@ function App() {
     if (step === 2) return !form.venueType ? "Choose a venue type." : "Choose a budget range.";
     if (step === 3) {
       if (totalSelected === 0) return "Pick at least one service.";
+      if (needGifts && !(parseInt(form.giftCount, 10) > 0)) return "Enter how many return gifts / thambulam you need.";
+      if (needInvites && !(parseInt(form.inviteCount, 10) > 0)) return "Enter how many printed invitations you need.";
       if (!food) return "Choose a food option (pick Not needed if you don't need catering).";
       return "Enter guests for at least one meal (breakfast, lunch or dinner).";
     }
@@ -837,7 +857,7 @@ function App() {
             </a>
           )}
           <p style={{ fontSize:13, color:MUTED, margin:"0 0 18px" }}>Questions? Call <a href="tel:+918778667396" style={{ color:MAROON }}>+91 87786 67396</a></p>
-          {!editing && <button onClick={() => { setSubmitted(false); setSaveError(""); setWaUrl(""); setStep(0); setFood(""); setMenuTab("breakfast"); setForm({ name:"",phone:"",personName:"",date:"",location:"",budget:"",venueType:"",venueNote:"",eventType:"",selected:{},vegMenus:emptyVegMenus(),nonVegCount:"",vegCount:"",notes:"",customBudget:"",quoteCode:"",multiDay:false,endDate:"",schedule:"",mealCounts:emptyMealCounts() }); }}
+          {!editing && <button onClick={() => { setSubmitted(false); setSaveError(""); setWaUrl(""); setStep(0); setFood(""); setMenuTab("breakfast"); setForm({ name:"",phone:"",personName:"",date:"",location:"",budget:"",venueType:"",venueNote:"",eventType:"",selected:{},vegMenus:emptyVegMenus(),nonVegCount:"",vegCount:"",notes:"",customBudget:"",quoteCode:"",multiDay:false,endDate:"",schedule:"",mealCounts:emptyMealCounts(),giftCount:"",inviteCount:"" }); }}
             style={{ background:"none", color:MAROON, border:`1.5px solid ${MAROON}`, borderRadius:12, padding:"12px 24px", fontSize:15, fontWeight:600, cursor:"pointer", fontFamily:"inherit" }}>
             Start a new enquiry
           </button>}
@@ -979,6 +999,14 @@ function App() {
               ))}
             </Section>
 
+            {(needGifts || needInvites) && (
+              <div style={{ background:"#fff", border:`1.5px solid ${TEMPLE}`, borderRadius:12, padding:"14px 14px 2px", marginBottom:14 }}>
+                <div style={{ fontSize:15, fontWeight:600, color:MAROON, marginBottom:10 }}>How many do you need?</div>
+                {needGifts && <Field label="Return gifts / thambulam bags *" value={form.giftCount} onChange={v => set("giftCount", v.replace(/[^0-9]/g, "").slice(0, 5))} placeholder="e.g. 500" inputMode="numeric" />}
+                {needInvites && <Field label="Printed invitations *" value={form.inviteCount} onChange={v => set("inviteCount", v.replace(/[^0-9]/g, "").slice(0, 5))} placeholder="e.g. 800" inputMode="numeric" />}
+              </div>
+            )}
+
             <Section title="Food and catering *" open={openSec.food} onToggle={() => setOpenSec(o => ({ ...o, food: !o.food }))}
               summary={food === "veg" ? `Veg${form.vegCount ? ", " + form.vegCount : ""}` : food === "nonveg" ? `Non-veg${form.nonVegCount ? ", " + form.nonVegCount : ""}` : food === "both" ? "Veg and non-veg" : food === "none" ? "Not needed" : "Do you need catering?"}>
               <div style={{ ...tileGrid, marginBottom:14 }}>
@@ -1068,6 +1096,8 @@ function App() {
                 const v = parseInt(form.mealCounts[id].veg, 10) || 0, nv = parseInt(form.mealCounts[id].nonveg, 10) || 0;
                 return (v || nv) ? <ReviewRow key={id} k={label} v={[v ? `Veg ${v}` : "", nv ? `Non-veg ${nv}` : ""].filter(Boolean).join(", ") + " guests"} /> : null;
               })}
+              {needGifts && form.giftCount && <ReviewRow k="Return gifts" v={form.giftCount} />}
+              {needInvites && form.inviteCount && <ReviewRow k="Printed invitations" v={form.inviteCount} />}
               {vegMenuCount > 0 && <ReviewRow k="Veg menus" v={`${vegMenuCount} chosen`} />}
               {form.notes && <ReviewRow k="Notes" v={form.notes} />}
             </ReviewCard>

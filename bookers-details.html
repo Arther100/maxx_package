@@ -672,6 +672,8 @@
               var c = l.mealCounts[m]; return m.charAt(0).toUpperCase() + m.slice(1) + ': ' + [c.veg ? 'Veg ' + c.veg : '', c.nonveg ? 'Non-veg ' + c.nonveg : ''].filter(Boolean).join(', ');
             }).join(' · ')
           : [l.vegCount ? 'Veg ' + l.vegCount : '', l.nonVegCount ? 'Non-veg ' + l.nonVegCount : ''].filter(Boolean).join(', ')) +
+        fact('Return gifts', l.extraCounts && l.extraCounts.return_gifts ? String(l.extraCounts.return_gifts) : '') +
+        fact('Printed invitations', l.extraCounts && l.extraCounts.printed_invitations ? String(l.extraCounts.printed_invitations) : '') +
         fact('For', l.personName) + fact('Received', fmtDateTime(l.submittedAt) + ' (' + ago(l.submittedAt) + ')') +
         (l.lastContactedAt ? fact('Last WhatsApp', fmtDateTime(l.lastContactedAt)) : '') + fact('Reference', l.quoteCode) +
       '</dl></div>' +
