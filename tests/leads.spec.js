@@ -58,3 +58,50 @@ test('status chips, channel filter and the lead panel', async ({ page }) => {
   await page.locator('#dChannel').selectOption('referral');
   await expect.poll(() => writes.find((w) => w.table === 'leads' && w.body.channel === 'referral')).toBeTruthy();
 });
+
+test('admin deletes a test lead, it moves to Deleted and can be restored', async ({ page }) => {
+  page.on('dialog', (d) => d.accept());
+  const leads = sampleLeads();
+  leads.push({ ...leads[3], id: 'l9', quote_code: 'MX-009', name: 'Old Test', deleted_at: iso(-1) });
+  const { rpcCalls } = await signInAsAdmin(page, {
+    leads,
+    rpc: (name, body) => name === 'admin_soft_delete_lead' ? { id: body.p_lead_id, deleted_at: iso(0) }
+      : name === 'admin_restore_lead' ? { id: body.p_lead_id, deleted_at: null } : null,
+  });
+  await page.goto('/bookers-details.html');
+  await expect(page.locator('.lead')).toHaveCount(5);              // the deleted one is hidden
+  await expect(page.getByText('Old Test')).toHaveCount(0);
+  await expect(page.locator('#trashBtn')).toHaveText('🗑 Deleted (1)');
+
+  await page.locator('.lead[data-id="l4"]').click();
+  await page.locator('#deleteBtn').click();
+  await expect.poll(() => rpcCalls.find((c) => c.name === 'admin_soft_delete_lead')).toBeTruthy();
+  await expect(page.locator('.lead')).toHaveCount(4);
+  await expect(page.locator('#trashBtn')).toHaveText('🗑 Deleted (2)');
+
+  await page.locator('#trashBtn').click();
+  await expect(page.locator('.lead')).toHaveCount(2);
+  await page.locator('.lead[data-id="l9"]').click();
+  await page.locator('#restoreBtn').click();
+  await expect.poll(() => rpcCalls.find((c) => c.name === 'admin_restore_lead' && c.body.p_lead_id === 'l9')).toBeTruthy();
+  await expect(page.locator('.lead')).toHaveCount(1);
+});
+
+test('staff can copy and send a private client edit link', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+  const token = 'a'.repeat(64);
+  const { rpcCalls } = await signInAsAdmin(page, {
+    rpc: (name) => name === 'admin_lead_edit_token' ? { token, quote_code: 'MX-004' } : null,
+  });
+  await page.goto('/bookers-details.html');
+  await page.locator('.lead[data-id="l4"]').click();
+  await page.locator('#editLinkCopy').click();
+  await expect(page.getByText('Client edit link copied.')).toBeVisible();
+  const popup = page.waitForEvent('popup');
+  await page.locator('#editLinkWa').click();
+  const wa = await popup;
+  await wa.waitForURL(/wa\.me/);
+  expect(decodeURIComponent(wa.url())).toContain('/booking_form/?edit=' + token);
+  expect(wa.url()).toContain('wa.me/919876500004');
+  expect(rpcCalls.some((c) => c.name === 'admin_lead_edit_token')).toBeTruthy();
+});

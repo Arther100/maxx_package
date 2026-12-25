@@ -47,12 +47,12 @@ function sampleLeads() {
   ];
 }
 
-async function signInAsAdmin(page, { leads = sampleLeads(), role = 'superadmin' } = {}) {
+async function signInAsAdmin(page, { leads = sampleLeads(), role = 'superadmin', rpc = null } = {}) {
   const writes = [];
-  await blockLiveServices(page, {
-    onRpc: (name) => name === 'get_me'
+  const rpcCalls = await blockLiveServices(page, {
+    onRpc: (name, body) => name === 'get_me'
       ? { id: 'u1', email: 'owner@test.local', full_name: 'Test Owner', role, organization_id: 'org-1', organization_name: 'MAXX Events' }
-      : null,
+      : (rpc ? rpc(name, body) : null),
   });
   await page.context().route(/supabase\.co\/rest\/v1\/(leads|lead_activity|events)(\?.*)?$/, async (route) => {
     const req = route.request();
@@ -70,7 +70,7 @@ async function signInAsAdmin(page, { leads = sampleLeads(), role = 'superadmin' 
   await page.addInitScript(([key, session]) => {
     if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(session));
   }, [`sb-${PROJECT_REF}-auth-token`, fakeSession()]);
-  return { writes, leads };
+  return { writes, leads, rpcCalls };
 }
 module.exports.signInAsAdmin = signInAsAdmin;
 module.exports.sampleLeads = sampleLeads;
