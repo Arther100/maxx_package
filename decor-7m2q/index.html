@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<title>Decor collection · MAXX Events &amp; Planners</title>
+<meta name="theme-color" content="#FBF8F2">
+<link rel="icon" type="image/png" sizes="48x48" href="../icons/favicon-48.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Mukta+Malar:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ivory:#FBF8F2;--sand:#EDE2CF;--sand-soft:#F4ECDD;--maroon:#5B1020;--maroon-deep:#3E0A15;--gold:#8A5F14;--gold-soft:#D9B56A;--ink:#241419;--muted:#6B5A55;--line:rgba(91,16,32,.14);--serif:'Marcellus',Georgia,serif;--sans:'Mukta Malar',system-ui,sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--ivory);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+img,video{display:block;max-width:100%}
+button{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+header{padding:28px 0 8px;text-align:center}
+.brand{font-family:var(--serif);color:var(--maroon);font-size:15px;letter-spacing:.22em;text-transform:uppercase}
+h1{font-family:var(--serif);font-weight:400;color:var(--maroon);font-size:clamp(34px,6vw,56px);line-height:1.05;margin:10px 0 8px}
+.lede{color:var(--muted);max-width:560px;margin:0 auto}
+.lede b{color:var(--maroon);font-weight:600}
+.bar{position:sticky;top:0;z-index:5;background:rgba(251,248,242,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-top:22px}
+.bar .wrap{display:flex;flex-direction:column;gap:10px;padding-top:12px;padding-bottom:12px}
+.seg{display:flex;gap:6px;justify-content:center}
+.seg button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 18px;cursor:pointer;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--maroon);color:var(--ivory);border-color:var(--maroon)}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:14px;color:var(--muted)}
+.chips button[aria-pressed=true]{background:var(--sand);color:var(--maroon);border-color:var(--gold-soft)}
+.find{display:flex;gap:8px;align-items:center}
+.find input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;background:#fff;text-transform:uppercase}
+.find input::placeholder{text-transform:none;color:#a2928c}
+.count{font-size:13px;color:var(--muted);white-space:nowrap}
+section{margin:26px 0 8px}
+section h2{font-family:var(--serif);font-weight:400;color:var(--maroon);font-size:24px;margin:0 0 4px;display:flex;align-items:baseline;gap:10px}
+section h2 small{font-family:var(--sans);font-size:13px;color:var(--gold);letter-spacing:.12em;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+@media(min-width:720px){.grid{grid-template-columns:repeat(3,1fr);gap:18px}}
+@media(min-width:1040px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;text-align:left;padding:0;display:flex;flex-direction:column}
+.card:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.ph{position:relative;aspect-ratio:4/5;background:var(--sand-soft)}
+.ph img{width:100%;height:100%;object-fit:cover}
+.code{position:absolute;left:8px;top:8px;background:rgba(62,10,21,.88);color:#fff;font-weight:700;font-size:13px;letter-spacing:.06em;padding:3px 9px;border-radius:6px}
+.badges{position:absolute;right:8px;bottom:8px;display:flex;gap:4px}
+.badges span{background:rgba(255,255,255,.92);color:var(--maroon);font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px}
+.meta{padding:10px 12px 12px}
+.meta b{display:block;font-weight:600;font-size:15px;line-height:1.3}
+.meta span{font-size:13px;color:var(--muted)}
+.note{margin:0;color:var(--muted);font-size:14px}
+.empty{text-align:center;color:var(--muted);padding:40px 0;display:none}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:40px 0 60px}
+footer a{color:var(--maroon)}
+/* viewer */
+.viewer{position:fixed;inset:0;z-index:20;background:#140a0c;color:#fff;display:none;flex-direction:column}
+.viewer.open{display:flex}
+.vtop{display:flex;align-items:center;gap:10px;padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top))}
+.vtop .vcode{background:var(--gold-soft);color:var(--maroon-deep);font-weight:700;padding:4px 10px;border-radius:6px;letter-spacing:.06em}
+.vtop .vname{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vbtn{background:rgba(255,255,255,.12);border:0;border-radius:999px;width:40px;height:40px;cursor:pointer;font-size:20px;line-height:40px;text-align:center;flex:none}
+.stage{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.stage::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;padding:4px}
+.slide img,.slide video{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+.dots{display:flex;gap:6px;justify-content:center;padding:8px}
+.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.3)}
+.dots i.on{background:var(--gold-soft)}
+.vfoot{padding:10px 14px;padding-bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center}
+.vfoot p{flex:1;margin:0;font-size:13px;color:#cdbfb9}
+.wa{background:#1f8f4e;color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:10px 16px;white-space:nowrap}
+.navarrow{position:absolute;top:50%;transform:translateY(-50%)}
+@media(hover:none){.navarrow{display:none}}
+.stagewrap{position:relative;flex:1;min-height:0;display:flex}
+.stagewrap .prev{left:10px}.stagewrap .next{right:10px}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="brand">MAXX Events &amp; Planners</div>
+  <h1>Decor collection</h1>
+  <p class="lede">Every design has a code. Tell us the <b>code</b> you like (for example <b>IN-ST-05</b>) on WhatsApp or call, and we'll plan it for your hall, colours and budget.</p>
+</header>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="seg" role="group" aria-label="Place">
+      <button data-place="all" aria-pressed="true">All</button>
+      <button data-place="in" aria-pressed="false">Indoor</button>
+      <button data-place="out" aria-pressed="false">Outdoor</button>
+      <button data-place="cx" aria-pressed="false">Concepts</button>
+    </div>
+    <div class="chips" id="themes" role="group" aria-label="Theme"></div>
+    <div class="find">
+      <input id="q" type="search" inputmode="text" autocomplete="off" placeholder="Search a code, e.g. IN-ST-05" aria-label="Search by code">
+      <span class="count" id="count"></span>
+    </div>
+  </div>
+</div>
+
+<main class="wrap" id="list"></main>
+<p class="empty" id="empty">No design matches. Try another theme or code.</p>
+
+<footer class="wrap">
+  Indoor and Outdoor designs are real MAXX setups, Madurai. Concepts are design previews. Names on boards are customised for each family.<br>
+  <a href="https://wa.me/918778667396">WhatsApp +91 87786 67396</a> · <a href="tel:+916369687944">+91 63696 87944</a>
+</footer>
+
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="vname">
+  <div class="vtop">
+    <span class="vcode" id="vcode"></span>
+    <span class="vname" id="vname"></span>
+    <button class="vbtn" id="close" aria-label="Close">✕</button>
+  </div>
+  <div class="stagewrap">
+    <div class="stage" id="stage"></div>
+    <button class="vbtn navarrow prev" id="prev" aria-label="Previous">‹</button>
+    <button class="vbtn navarrow next" id="next" aria-label="Next">›</button>
+  </div>
+  <div class="dots" id="dots"></div>
+  <div class="vfoot">
+    <p id="vnote"></p>
+    <a class="wa" id="wa" target="_blank" rel="noopener">Ask on WhatsApp</a>
+  </div>
+</div>
+
+<script>
+// code, place, section, name, themes, photos, video
+const D = [
+  ['IN-ST-01','in','st','Lavender & sage arches with chandeliers',['Purple','Pastel'],5,0],
+  ['IN-ST-02','in','st','White floral arches, pastel panels',['White','Pastel'],1,0],
+  ['IN-ST-03','in','st','Butterfly arches, rainbow florals',['Colourful','White'],1,1],
+  ['IN-ST-04','in','st','Crescent floral moon stage',['White','Colourful'],2,1],
+  ['IN-ST-05','in','st','Lilac drapes with hanging bulbs',['Purple'],2,1],
+  ['IN-ST-06','in','st','Royal purple reception',['Purple','Royal'],1,1],
+  ['IN-ST-07','in','st','White drape wave wall',['White','Purple'],1,1],
+  ['IN-ST-08','in','st','Indoor garden with crystal chandeliers',['Green','Garden'],3,1],
+  ['IN-ST-09','in','st','Chandelier cage stage, flower mounds',['White','Royal'],2,1],
+  ['IN-ST-10','in','st','Red velvet stage',['Red','Royal'],1,0],
+  ['IN-ST-11','in','st','Gold lattice stage with light-up name letters',['Gold','Royal'],1,0],
+  ['IN-ST-12','in','st','Pink drapes with red rose wall',['Pink','Red'],1,0],
+  ['IN-ST-13','in','st','Teal arches with neon lotus',['Teal','Neon'],1,0],
+  ['IN-ST-14','in','st','Gold frame stage, colourful florals',['Gold','Colourful'],1,0],
+  ['IN-ST-15','in','st','Striped & marble arch panels',['White','Pink'],1,0],
+  ['IN-ST-16','in','st','Peacock theme stage',['Teal','Traditional'],1,0],
+  ['IN-ST-17','in','st','Teal neon fan with crystal curtain',['Teal','Neon'],1,0],
+  ['IN-ST-18','in','st','White flower curtain with monogram',['White'],1,0],
+  ['IN-ST-19','in','st','White arches with rainbow roses',['White','Colourful'],1,0],
+  ['IN-ST-20','in','st','Blue neon waves stage',['Teal','Neon'],1,0],
+  ['IN-ST-21','in','st','Gold drapes with neon fan',['Gold','Neon'],1,0],
+  ['IN-ST-22','in','st','Mint drapes with white arches & monogram',['Teal','Colourful'],1,0],
+  ['IN-ST-23','in','st','Pink watercolour backdrop with gold arches',['Pink','Gold'],1,0],
+  ['IN-ST-24','in','st','Red arches with red rose carpet',['Red','Royal'],1,1],
+  ['IN-ST-25','in','st','Grand floral hall with greenery ceiling',['White','Green'],1,1],
+  ['IN-ST-26','in','st','Garden green wall with neon shells',['Green','Neon','Garden'],1,1],
+  ['IN-ST-27','in','st','Crystal curtain with flower arch',['White','Colourful'],1,1],
+  ['IN-ST-28','in','st','Purple hanging florals ceiling',['Purple','White'],1,1],
+  ['IN-ST-29','in','st','Pink drapes with gold arches',['Pink','Gold'],1,1],
+  ['IN-TR-01','in','tr','Jasmine strings, wooden sofa & banana leaves',['Traditional','White'],4,1],
+  ['IN-TR-02','in','tr','Kolam backdrop with jasmine garlands',['Traditional','Pink'],2,0],
+  ['IN-TR-03','in','tr','Temple pooja backdrop',['Traditional','Gold'],1,0],
+  ['IN-TR-04','in','tr','Temple deity stage with peacock pillars',['Traditional','Gold'],1,0],
+  ['IN-EN-01','in','en','Floral arch aisle',['Colourful'],2,1],
+  ['IN-EN-02','in','en','Arch doorway with floral vine',['White','Gold'],1,0],
+  ['OUT-ST-01','out','st','White drape garden stage',['White','Colourful','Garden'],1,0],
+  ['OUT-ST-02','out','st','Marble panels with gold frames & monogram',['White','Gold'],1,0],
+  ['OUT-ST-03','out','st','Flower walls with light-up letters',['Pink','Colourful'],1,0],
+  ['OUT-WK-01','out','wk','Drape tunnel walkway',['White','Pastel'],3,1],
+  ['OUT-WK-02','out','wk','Crystal chandelier for walkway',['White'],1,0],
+  ['OUT-EN-01','out','en','Pink drape doorway, white flower column',['Pink','White'],1,0],
+  ['OUT-EN-02','out','en','Welcome board with floral arch',['Pink','Colourful'],1,0],
+  ['CX-01','cx','cx','Wisteria ceiling with white shell panels',['Pink','White'],1,1],
+  ['CX-02','cx','cx','Ombre rose wall, red to white',['Red','Pink'],1,0],
+  ['CX-03','cx','cx','Pink rose wall with gold frames',['Pink','Gold'],1,1],
+  ['CX-04','cx','cx','All-white calla lily stage',['White'],1,1],
+  ['CX-05','cx','cx','Hexagon frames on a pink rose wall',['Pink','Gold'],1,1],
+  ['CX-06','cx','cx','Blush rose wall with gold ring',['Pink','White'],1,1],
+  ['CX-07','cx','cx','Garden aisle with draped chairs',['Garden','White'],1,0],
+  ['CX-08','cx','cx','Neon fan stage (teal or pink)',['Teal','Pink','Neon'],2,0],
+];
+const SECTIONS = {
+  in:{st:'Stage decor',tr:'Traditional sets',en:'Entrance & walkway'},
+  out:{st:'Stage decor',wk:'Walkway & tunnel',en:'Entrance & welcome'},
+  cx:{cx:'Concept designs'}
+};
+const PLACE = {in:'Indoor',out:'Outdoor',cx:'Concept preview'};
+const WA = '918778667396';
+const items = D.map(([code,place,sec,name,themes,n,vid])=>{
+  const k = code.toLowerCase();
+  const photos = Array.from({length:n},(_,i)=>`img/${k}-${i+1}.webp`);
+  return {code,place,sec,name,themes,photos,video: vid?`vid/${k}.mp4`:null};
+});
+const allThemes = [...new Set(items.flatMap(i=>i.themes))].sort();
+let place='all', theme='All', q='';
+
+const themesEl = document.getElementById('themes');
+['All',...allThemes].forEach(t=>{
+  const b=document.createElement('button'); b.textContent=t; b.setAttribute('aria-pressed', t==='All');
+  b.onclick=()=>{theme=t; [...themesEl.children].forEach(c=>c.setAttribute('aria-pressed', c===b)); render();};
+  themesEl.appendChild(b);
+});
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{
+  place=b.dataset.place; document.querySelectorAll('.seg button').forEach(c=>c.setAttribute('aria-pressed', c===b)); render();
+});
+document.getElementById('q').addEventListener('input',e=>{q=e.target.value.trim().toUpperCase().replace(/\s+/g,'-'); render();});
+
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function render(){
+  const list=document.getElementById('list'); list.innerHTML='';
+  const shown=items.filter(i=>(place==='all'||i.place===place)&&(theme==='All'||i.themes.includes(theme))&&(!q||i.code.includes(q)||i.name.toUpperCase().includes(q.replace(/-/g,' '))));
+  ['in','out','cx'].forEach(p=>Object.entries(SECTIONS[p]).forEach(([s,label])=>{
+    const g=shown.filter(i=>i.place===p&&i.sec===s); if(!g.length) return;
+    const sec=document.createElement('section');
+    sec.innerHTML=`<h2>${esc(label)} <small>${PLACE[p]}</small></h2>${p==='cx'?'<p class="note">Design previews made on computer to show the idea. We build them for your hall; the real setup will differ a little.</p>':''}<div class="grid"></div>`;
+    const grid=sec.querySelector('.grid');
+    g.forEach(it=>{
+      const b=document.createElement('button'); b.className='card'; b.type='button';
+      const extra=[it.photos.length>1?`${it.photos.length} photos`:'', it.video?'▶ Video':''].filter(Boolean);
+      b.innerHTML=`<div class="ph"><img loading="lazy" decoding="async" src="${it.photos[0]}" alt="${esc(it.name)}"><span class="code">${it.code}</span>${extra.length?`<span class="badges">${extra.map(x=>`<span>${x}</span>`).join('')}</span>`:''}</div><div class="meta"><b>${esc(it.name)}</b><span>${it.themes.join(' · ')}</span></div>`;
+      b.onclick=()=>openV(it);
+      grid.appendChild(b);
+    });
+    list.appendChild(sec);
+  }));
+  document.getElementById('count').textContent = `${shown.length} design${shown.length===1?'':'s'}`;
+  document.getElementById('empty').style.display = shown.length?'none':'block';
+}
+
+const viewer=document.getElementById('viewer'), stage=document.getElementById('stage'), dots=document.getElementById('dots');
+let lastFocus=null;
+function openV(it){
+  lastFocus=document.activeElement;
+  document.getElementById('vcode').textContent=it.code;
+  document.getElementById('vname').textContent=it.name;
+  document.getElementById('vnote').textContent= it.place==='cx' ? `Concept preview · ${it.themes.join(', ')}. We build it for your hall.` : `${PLACE[it.place]} · ${it.themes.join(', ')}. Colours and size can be changed.`;
+  document.getElementById('wa').href=`https://wa.me/${WA}?text=${encodeURIComponent(`Hi MAXX, I like decor ${it.code} (${it.name}). Please share details.`)}`;
+  stage.innerHTML=''; dots.innerHTML='';
+  const media=[...it.photos.map(src=>({src})), ...(it.video?[{src:it.video,video:true}]:[])];
+  media.forEach(m=>{
+    const s=document.createElement('div'); s.className='slide';
+    s.innerHTML = m.video ? `<video src="${m.src}" controls playsinline muted loop preload="metadata" poster="${it.photos[0]}"></video>` : `<img src="${m.src}" alt="${esc(it.name)}">`;
+    stage.appendChild(s); dots.appendChild(document.createElement('i'));
+  });
+  dots.style.visibility = media.length>1?'visible':'hidden';
+  document.getElementById('prev').hidden=document.getElementById('next').hidden=media.length<2;
+  viewer.classList.add('open'); document.body.style.overflow='hidden';
+  stage.scrollLeft=0; markDot(); document.getElementById('close').focus();
+}
+function closeV(){viewer.classList.remove('open'); document.body.style.overflow=''; stage.querySelectorAll('video').forEach(v=>v.pause()); stage.innerHTML=''; if(lastFocus) lastFocus.focus();}
+function idx(){return Math.round(stage.scrollLeft/stage.clientWidth);}
+function markDot(){const i=idx(); [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i)); stage.querySelectorAll('video').forEach((v,k)=>{ if(v.closest('.slide')!==stage.children[i]) v.pause(); });}
+function go(d){stage.scrollTo({left:(idx()+d)*stage.clientWidth,behavior:'smooth'});}
+stage.addEventListener('scroll',()=>requestAnimationFrame(markDot),{passive:true});
+document.getElementById('close').onclick=closeV;
+document.getElementById('prev').onclick=()=>go(-1);
+document.getElementById('next').onclick=()=>go(1);
+document.addEventListener('keydown',e=>{ if(!viewer.classList.contains('open')) return; if(e.key==='Escape') closeV(); if(e.key==='ArrowRight') go(1); if(e.key==='ArrowLeft') go(-1); });
+
+// open a design straight from a link like #IN-ST-05
+render();
+const h=decodeURIComponent(location.hash.slice(1)).toUpperCase();
+const hit=items.find(i=>i.code===h); if(hit) openV(hit);
+</script>
+</body>
+</html>
