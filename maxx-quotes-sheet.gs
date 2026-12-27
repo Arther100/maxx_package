@@ -9,7 +9,8 @@
 //    - Version: New version
 //    - Execute as: Me
 //    - Who has access: Anyone
-// 5. Click Deploy
+// 5. Click Deploy, then select testLeadAlert in the toolbar and click Run once
+//    (approve the Gmail permission; you get a sample alert email)
 //    (The Web App URL stays exactly the same, so nothing needs to change
 //    in booking_form/index.html, bookers-details.html or manual-entry.html)
 // ------------------------------------------------
@@ -223,10 +224,66 @@ function doPost(e) {
     }
 
     sheet.appendRow(dataToRow_(data, true));
+    try { sendLeadAlert_(data); } catch (mailErr) { console.error(mailErr); }
     return jsonOut_({ success: true, code: data.quoteCode });
   } catch (err) {
     return jsonOut_({ success: false, error: err.toString() });
   }
+}
+
+// ---------------- New lead email alert ----------------
+// Sends one email per NEW booking-form lead, whether or not the client
+// taps Send in WhatsApp. Goes to the Google account that owns this script,
+// or to the address in Script property ALERT_EMAIL (comma-separate several).
+function alertRecipients_() {
+  const set = PropertiesService.getScriptProperties().getProperty("ALERT_EMAIL");
+  return set ? set : Session.getEffectiveUser().getEmail();
+}
+
+function esc_(v) {
+  return String(v == null ? "" : v).replace(/[&<>"]/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+  });
+}
+
+function sendLeadAlert_(data) {
+  const to = alertRecipients_();
+  if (!to) return;
+  const phoneDigits = String(data.phone || "").replace(/\D/g, "");
+  const wa = phoneDigits ? "https://wa.me/" + (phoneDigits.length === 10 ? "91" + phoneDigits : phoneDigits) : "";
+  const rows = [
+    ["Ref", data.quoteCode], ["Client", data.name], ["Phone", data.phone],
+    ["For", data.personName], ["Event", data.eventType], ["Date", data.date],
+    ["Location", data.location], ["Venue", [data.venueType, data.venueName].filter(Boolean).join(" · ")],
+    ["Budget", data.budget], ["Veg / Non-veg", [data.vegCount, data.nonVegCount].filter(Boolean).join(" / ")],
+    ["Notes", data.notes], ["Services", formatServicesCell_(data.services || "")]
+  ].filter(function (r) { return r[1]; });
+  const html =
+    '<div style="font-family:Arial,sans-serif;font-size:15px;color:#241419">' +
+    '<h2 style="color:#5B1020;margin:0 0 12px">New quote request · ' + esc_(data.quoteCode) + '</h2>' +
+    '<table cellpadding="6" style="border-collapse:collapse">' +
+    rows.map(function (r) {
+      return '<tr><td style="color:#6B5A55;vertical-align:top;white-space:nowrap"><b>' + esc_(r[0]) +
+        '</b></td><td style="white-space:pre-wrap">' + esc_(r[1]) + "</td></tr>";
+    }).join("") + "</table>" +
+    (wa ? '<p><a href="' + wa + '" style="background:#0F7B45;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none">WhatsApp the client</a></p>' : "") +
+    '<p><a href="https://maxxeventsplanners.in/bookers-details.html">Open Leads</a></p></div>';
+  MailApp.sendEmail({
+    to: to,
+    subject: "New lead " + (data.quoteCode || "") + " · " + (data.name || "") + " · " + (data.eventType || ""),
+    htmlBody: html,
+    name: "MAXX Leads"
+  });
+}
+
+// Run this once from the editor (select it, click Run) to approve Gmail and
+// get a sample alert email.
+function testLeadAlert() {
+  sendLeadAlert_({
+    quoteCode: "TEST-0001", name: "Test Client", phone: "+91 90000 00000",
+    eventType: "Wedding / Reception", date: "2027-06-11", location: "Madurai",
+    budget: "₹1,00,000 – ₹2,00,000", services: { "Decoration": ["Stage / Mandap Decoration"] }
+  });
 }
 
 function updateStatus_(sheet, quoteCode, status) {
