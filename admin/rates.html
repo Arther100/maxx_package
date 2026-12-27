@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#FBF8F2">
+<meta name="robots" content="noindex,nofollow">
+<title>Rate card — MAXX Admin</title>
+<link rel="icon" type="image/png" sizes="48x48" href="../icons/favicon-48.png">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Mukta+Malar:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/admin-nav.css?v=20261221b">
+<link rel="stylesheet" href="css/admin-ui.css?v=20261221b">
+<link rel="stylesheet" href="css/admin-theme.css?v=20261221b">
+<style>
+.page { padding-bottom: 110px; }
+.seg { display: inline-flex; background: var(--charcoal); border: 1px solid var(--mid); border-radius: var(--radius-sm); padding: 3px; gap: 2px; margin-bottom: 14px; }
+.seg button { background: transparent; border: 0; color: var(--dim); font-size: 14px; padding: 9px 16px; border-radius: 6px; cursor: pointer; }
+.seg button.on { background: rgba(201, 168, 76, .16); color: var(--gold); font-weight: 600; }
+.grp { background: var(--charcoal); border: 1px solid var(--mid); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+.grp h3 { margin: 0 0 6px; font: 400 18px 'Marcellus', serif; color: var(--gold); }
+.ri { display: grid; grid-template-columns: minmax(0, 1fr) 130px 44px; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--mid); }
+.ri:first-of-type { border-top: 0; }
+.ri.off { opacity: .5; }
+.ri.changed .input { border-color: #A8812F; background: #FFFBEF; }
+.ri-name { font-weight: 600; font-size: 14px; color: var(--white); }
+.ri-sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+.ri-dish { width: 100%; margin-top: 6px; font-size: 12.5px; min-height: 60px; }
+.ri .input { min-height: 40px; }
+.tog { width: 44px; height: 26px; accent-color: #5B1020; }
+.search { margin-bottom: 12px; }
+.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: rgba(251, 248, 242, .97); border-top: 1px solid var(--mid); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+.dock-in { max-width: 1100px; margin: 0 auto; display: flex; gap: 10px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+.dock-in span { margin-right: auto; color: var(--muted); font-size: 13px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 600px) { .grid2 { grid-template-columns: 1fr; } .ri { grid-template-columns: minmax(0, 1fr) 104px 40px; } }
+@media (max-width: 760px) { html.has-tabbar .dock { bottom: calc(68px + env(safe-area-inset-bottom)); padding-bottom: 10px; } html.has-tabbar .page { padding-bottom: 190px; } }
+</style>
+</head>
+<body>
+<header class="admin-header">
+  <a class="admin-brand" href="index.html">MA<span>XX</span> ADMIN</a>
+  <div class="admin-nav" id="topNav">
+    <a class="admin-link" href="index.html" data-module="dashboard">Dashboard</a>
+    <a class="admin-link" href="../bookers-details.html" data-module="leads">Leads</a>
+    <a class="admin-link" href="rates.html" data-module="leads">Rate card</a>
+    <button id="logoutBtn" class="admin-btn" type="button">Sign Out</button>
+  </div>
+</header>
+<main class="page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Quotations · owner only</div>
+      <h1 class="title">Rate <span>card</span></h1>
+      <p class="sub">The quote builder uses these prices. Clients never see this page or the market ranges.</p>
+    </div>
+    <div class="actions"><a href="../bookers-details.html" class="btn-ui">← Leads</a></div>
+  </div>
+  <div id="errorBox" class="banner banner-error" role="alert" style="display:none"></div>
+  <div id="app" hidden>
+    <div class="seg" role="group" aria-label="Section">
+      <button type="button" class="on" data-tab="service">Prices</button>
+      <button type="button" data-tab="menu">Menus</button>
+      <button type="button" data-tab="business">Business details</button>
+    </div>
+    <div id="listTab">
+      <div class="search"><label class="sr-only" for="q">Search</label><input class="input" id="q" placeholder="Search items…"></div>
+      <div id="list"></div>
+      <div class="grp">
+        <h3>Add a new item</h3>
+        <div class="grid2">
+          <div class="field"><label for="nCat">Category</label><input class="input" id="nCat" list="catList" placeholder="e.g. Decoration"></div>
+          <div class="field"><label for="nName">Name</label><input class="input" id="nName" placeholder="e.g. Kolam rangoli"></div>
+          <div class="field"><label for="nUnit">Charged per</label><input class="input" id="nUnit" placeholder="Event, Day, Plate, Piece…"></div>
+          <div class="field"><label for="nRate">Rate (₹)</label><input class="input" id="nRate" inputmode="decimal"></div>
+        </div>
+        <datalist id="catList"></datalist>
+        <button class="btn-ui btn-solid" id="nAdd" type="button">＋ Add item</button>
+      </div>
+    </div>
+    <div id="bizTab" hidden>
+      <div class="grp">
+        <h3>Shown at the top of every quotation</h3>
+        <div class="grid2">
+          <div class="field"><label for="bName">Business name</label><input class="input" id="bName"></div>
+          <div class="field"><label for="bTag">Tagline</label><input class="input" id="bTag"></div>
+          <div class="field"><label for="bPhone1">Phone 1</label><input class="input" id="bPhone1" inputmode="tel"></div>
+          <div class="field"><label for="bPhone2">Phone 2</label><input class="input" id="bPhone2" inputmode="tel"></div>
+          <div class="field"><label for="bWa">WhatsApp number (with 91)</label><input class="input" id="bWa" inputmode="numeric"></div>
+          <div class="field"><label for="bEmail">Email</label><input class="input" id="bEmail" type="email"></div>
+          <div class="field"><label for="bWeb">Website</label><input class="input" id="bWeb"></div>
+          <div class="field"><label for="bInsta">Instagram</label><input class="input" id="bInsta"></div>
+          <div class="field"><label for="bAddr">Address</label><input class="input" id="bAddr"></div>
+          <div class="field"><label for="bGst">GSTIN</label><input class="input" id="bGst"></div>
+          <div class="field"><label for="bUpi">UPI ID</label><input class="input" id="bUpi"></div>
+          <div class="field"><label for="bValid">Quote valid for (days)</label><input class="input" id="bValid" inputmode="numeric"></div>
+          <div class="field"><label for="bAdv">Advance (%)</label><input class="input" id="bAdv" inputmode="numeric"></div>
+        </div>
+        <div class="field"><label for="bBank">Bank details</label><textarea class="textarea" id="bBank" style="min-height:70px" placeholder="Account name, number, IFSC, branch"></textarea></div>
+        <div class="field"><label for="bTerms">Terms (one per line)</label><textarea class="textarea" id="bTerms" style="min-height:140px"></textarea></div>
+      </div>
+    </div>
+  </div>
+</main>
+<div class="dock" id="dock" hidden><div class="dock-in"><span id="dockNote"></span><button class="btn-ui btn-solid" id="saveBtn" type="button">Save changes</button></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="js/auth.js"></script>
+<script src="../js/maxx-quote.js?v=20261227"></script>
+<script src="js/admin-nav.js?v=20261221b" defer></script>
+<script>
+(function () {
+  'use strict';
+  var Q = window.MaxxQuote, esc = Q.esc, inr = Q.inr;
+  var $ = function (id) { return document.getElementById(id); };
+  var sb, items = [], business = {}, changes = {}, bizDirty = false, tab = 'service';
+  function showError(m) { var e = $('errorBox'); e.textContent = m; e.style.display = m ? 'block' : 'none'; }
+  function friendly(err) {
+    var m = (err && err.message) || String(err || '');
+    if (/not_allowed/.test(m)) return 'Only the owner can see or change prices.';
+    if (/fetch|network/i.test(m)) return 'No internet connection. Try again.';
+    return m;
+  }
+  function note() {
+    var n = Object.keys(changes).length + (bizDirty ? 1 : 0);
+    $('dockNote').textContent = n ? n + ' unsaved change' + (n > 1 ? 's' : '') : 'All saved';
+  }
+  window.addEventListener('beforeunload', function (e) { if (Object.keys(changes).length || bizDirty) { e.preventDefault(); e.returnValue = ''; } });
+
+  function current(r) { return Object.assign({}, r, changes[r.id] || {}); }
+
+  function renderList() {
+    var q = $('q').value.trim().toLowerCase();
+    var cats = [], by = {};
+    items.filter(function (r) { return r.kind === tab; }).forEach(function (r0) {
+      var r = current(r0);
+      if (q && (r.name + ' ' + r.category + ' ' + (r.dishes || '')).toLowerCase().indexOf(q) === -1) return;
+      if (!by[r.category]) { by[r.category] = []; cats.push(r.category); }
+      by[r.category].push(r);
+    });
+    $('list').innerHTML = cats.length ? cats.map(function (c) {
+      return '<div class="grp"><h3>' + esc(c) + '</h3>' + by[c].map(function (r) {
+        var sub = [r.unit ? 'per ' + String(r.unit).toLowerCase() : ''];
+        if (r.low != null && r.high != null) sub.push('market ' + inr(r.low) + '–' + inr(r.high));
+        if (r.meal) sub.push(r.meal + ' · ' + (r.food_type || ''));
+        if (r.source) sub.push(r.source);
+        return '<div class="ri' + (r.active === false ? ' off' : '') + (changes[r.id] ? ' changed' : '') + '" data-id="' + esc(r.id) + '">' +
+          '<div><div class="ri-name">' + esc(r.name) + '</div><div class="ri-sub">' + esc(sub.filter(Boolean).join(' · ')) + '</div>' +
+          (tab === 'menu' ? '<textarea class="textarea ri-dish" data-f="dishes" aria-label="Dishes in ' + esc(r.name) + '">' + esc(r.dishes || '') + '</textarea>' : '') +
+          '</div>' +
+          '<input class="input" data-f="rate" inputmode="decimal" value="' + esc(Math.round(r.rate)) + '" aria-label="Rate for ' + esc(r.name) + '">' +
+          '<input class="tog" type="checkbox" data-f="active"' + (r.active !== false ? ' checked' : '') + ' aria-label="Use ' + esc(r.name) + ' in quotes" title="Use in quotes">' +
+          '</div>';
+      }).join('') + '</div>';
+    }).join('') : '<div class="banner">No items match.</div>';
+    $('catList').innerHTML = Array.from(new Set(items.filter(function (r) { return r.kind === tab; }).map(function (r) { return r.category; })))
+      .map(function (c) { return '<option value="' + esc(c) + '">'; }).join('');
+  }
+
+  $('list').addEventListener('input', onEdit);
+  $('list').addEventListener('change', onEdit);
+  function onEdit(e) {
+    var f = e.target.getAttribute('data-f'); if (!f) return;
+    var row = e.target.closest('.ri'); var id = row.getAttribute('data-id');
+    var orig = items.filter(function (r) { return r.id === id; })[0];
+    var c = changes[id] || { id: id, name: orig.name };
+    if (f === 'rate') c.rate = Math.max(0, parseFloat(e.target.value.replace(/[^0-9.]/g, '')) || 0);
+    if (f === 'active') { c.active = e.target.checked; row.classList.toggle('off', !e.target.checked); }
+    if (f === 'dishes') c.dishes = e.target.value;
+    changes[id] = c; row.classList.add('changed'); note();
+  }
+  $('q').addEventListener('input', renderList);
+
+  document.querySelectorAll('[data-tab]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      tab = b.getAttribute('data-tab');
+      document.querySelectorAll('[data-tab]').forEach(function (x) { x.classList.toggle('on', x === b); });
+      $('listTab').hidden = tab === 'business'; $('bizTab').hidden = tab !== 'business';
+      if (tab !== 'business') renderList();
+    });
+  });
+
+  $('nAdd').addEventListener('click', async function () {
+    var name = $('nName').value.trim(), rate = parseFloat($('nRate').value) || 0;
+    if (!name) { $('nName').focus(); return; }
+    var res = await sb.rpc('admin_quote_save_rates', { p_items: [{ kind: tab === 'menu' ? 'menu' : 'service', category: $('nCat').value.trim() || 'Other', name: name, unit: $('nUnit').value.trim() || (tab === 'menu' ? 'Plate' : 'Event'), rate: rate }] });
+    if (res.error) { showError(/duplicate|unique/.test(res.error.message) ? 'An item with this name already exists.' : friendly(res.error)); return; }
+    ['nName', 'nUnit', 'nRate'].forEach(function (id) { $(id).value = ''; });
+    await load(); showError('');
+  });
+
+  var BIZ = { bName: 'name', bTag: 'tagline', bWa: 'whatsapp', bEmail: 'email', bWeb: 'website', bInsta: 'instagram', bAddr: 'address', bGst: 'gstin', bUpi: 'upi', bBank: 'bank' };
+  function fillBiz() {
+    Object.keys(BIZ).forEach(function (id) { $(id).value = business[BIZ[id]] || ''; });
+    var p = Array.isArray(business.phones) ? business.phones : [];
+    $('bPhone1').value = p[0] || ''; $('bPhone2').value = p[1] || '';
+    $('bValid').value = business.validity_days || 15;
+    $('bAdv').value = business.advance_percent != null ? business.advance_percent : 40;
+    $('bTerms').value = (business.terms || []).join('\n');
+  }
+  function readBiz() {
+    var b = Object.assign({}, business);
+    Object.keys(BIZ).forEach(function (id) { b[BIZ[id]] = $(id).value.trim(); });
+    b.whatsapp = b.whatsapp.replace(/\D/g, '');
+    b.phones = [$('bPhone1').value.trim(), $('bPhone2').value.trim()].filter(Boolean);
+    b.validity_days = parseInt($('bValid').value, 10) || 15;
+    b.advance_percent = Math.min(100, Math.max(0, parseInt($('bAdv').value, 10) || 0));
+    b.terms = $('bTerms').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+    return b;
+  }
+  document.querySelectorAll('#bizTab input, #bizTab textarea').forEach(function (el) {
+    el.addEventListener('input', function () { bizDirty = true; note(); });
+  });
+
+  $('saveBtn').addEventListener('click', async function () {
+    $('saveBtn').disabled = true;
+    try {
+      var list = Object.keys(changes).map(function (k) { return changes[k]; });
+      if (list.length) {
+        var r1 = await sb.rpc('admin_quote_save_rates', { p_items: list });
+        if (r1.error) throw r1.error;
+      }
+      if (bizDirty) {
+        var r2 = await sb.rpc('admin_quote_save_business', { p_business: readBiz() });
+        if (r2.error) throw r2.error;
+      }
+      changes = {}; bizDirty = false; showError('');
+      await load();
+      $('dockNote').textContent = 'Saved. New quotes use these prices; sent quotes keep theirs.';
+    } catch (err) { showError(friendly(err)); }
+    finally { $('saveBtn').disabled = false; }
+  });
+
+  async function load() {
+    var res = await sb.rpc('admin_quote_rate_card');
+    if (res.error) throw res.error;
+    items = res.data.items || []; business = res.data.business || {};
+    renderList(); fillBiz(); note();
+  }
+
+  async function boot() {
+    if (!window.MaxxAuth) { showError(window.MaxxAuthInitError || 'Login is not set up.'); return; }
+    sb = MaxxAuth.client;
+    if (!(await MaxxAuth.requireAuth('login.html'))) return;
+    var me = await MaxxAuth.getMe();
+    MaxxAuth.applyAdminNav(me.role);
+    $('logoutBtn').addEventListener('click', async function () { await MaxxAuth.signOut(); location.href = 'login.html'; });
+    if (['platform_owner', 'superadmin'].indexOf(me.role) === -1) { showError('Prices are only visible to the owner.'); return; }
+    await load();
+    $('app').hidden = false; $('dock').hidden = false;
+  }
+  boot().catch(function (err) { showError(friendly(err)); });
+})();
+</script>
+</body>
+</html>

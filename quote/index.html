@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Your quotation — MAXX Events & Planners</title>
+<link rel="icon" type="image/png" sizes="48x48" href="../icons/favicon-48.png">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Inter:wght@400;500;600;700&family=Mukta+Malar:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #EFE9DE; font-family: 'Mukta Malar', system-ui, sans-serif; color: #1F1B16; }
+  .bar { position: sticky; top: 0; z-index: 5; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+    padding: 10px 14px; background: rgba(251,248,242,.96); border-bottom: 1px solid #E3D6C0; }
+  .bar a, .bar button { font: 600 15px/1 'Mukta Malar', system-ui, sans-serif; border-radius: 10px; padding: 12px 16px; min-height: 44px;
+    border: 1.5px solid #5B1020; background: #fff; color: #5B1020; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  .bar .wa { background: #0F7B45; border-color: #0F7B45; color: #fff; }
+  .wrap { padding: 22px 12px 40px; }
+  .wrap .q-doc { box-shadow: 0 10px 40px rgba(60, 30, 20, .12); }
+  .msg { max-width: 520px; margin: 18vh auto; text-align: center; padding: 0 20px; }
+  .msg h1 { font: 400 26px 'Marcellus', serif; color: #5B1020; }
+  .msg p { color: #6B5A55; font-size: 16px; line-height: 1.6; }
+  @media print { body { background: #fff; } .bar { display: none; } .wrap { padding: 0; } .wrap .q-doc { box-shadow: none; } @page { size: A4; margin: 10mm; } }
+</style>
+</head>
+<body>
+<div id="bar" class="bar" hidden>
+  <button type="button" id="printBtn">⬇️ Download PDF</button>
+  <a class="wa" id="waBtn" href="#" target="_blank" rel="noopener">💬 Chat with us</a>
+</div>
+<main class="wrap" id="out"><div class="msg"><p>Loading your quotation…</p></div></main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../admin/config.js"></script>
+<script src="../js/maxx-quote.js?v=20261227"></script>
+<script>
+(function () {
+  var out = document.getElementById('out');
+  function fail(title, text) {
+    out.innerHTML = '<div class="msg"><h1>' + MaxxQuote.esc(title) + '</h1><p>' + MaxxQuote.esc(text) + '</p></div>';
+  }
+  var token = new URLSearchParams(location.search).get('t') || '';
+  if (!/^[a-f0-9]{32,80}$/i.test(token)) { fail("Can't open this quotation", 'This link is not complete. Please open the link exactly as we sent it on WhatsApp.'); return; }
+  var cfg = window.MAXX_SUPABASE_CONFIG;
+  if (!cfg || !window.supabase) { fail('Something went wrong', 'Please try again in a minute.'); return; }
+  var sb = window.supabase.createClient(cfg.url, cfg.anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  MaxxQuote.injectCss();
+  sb.rpc('get_public_quote', { p_token: token }).then(function (res) {
+    if (res.error || !res.data) {
+      var m = (res.error && res.error.message) || '';
+      if (/invalid_link/.test(m)) fail("This link has expired", 'Please ask MAXX Events for a new quotation link.');
+      else fail('Something went wrong', 'Please check your internet and try again.');
+      return;
+    }
+    var d = res.data;
+    out.innerHTML = MaxxQuote.render(d, d.quote && d.quote.template);
+    var b = d.business || {};
+    var code = (d.lead && d.lead.quote_code) || '';
+    document.title = 'Quotation ' + code + ' — ' + (b.name || 'MAXX Events & Planners');
+    var wa = String(b.whatsapp || '918778667396').replace(/\D/g, '');
+    document.getElementById('waBtn').href = 'https://wa.me/' + wa + '?text=' +
+      encodeURIComponent('Hi MAXX Events, I have a question about my quotation ' + code + (d.quote && d.quote.version ? ' (v' + d.quote.version + ')' : '') + '.');
+    document.getElementById('bar').hidden = false;
+    if (new URLSearchParams(location.search).get('print') === '1') setTimeout(function () { window.print(); }, 400);
+  }, function () { fail('Something went wrong', 'Please check your internet and try again.'); });
+  document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+})();
+</script>
+</body>
+</html>
