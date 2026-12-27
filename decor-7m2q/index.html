@@ -51,6 +51,7 @@ section h2 small{font-family:var(--sans);font-size:13px;color:var(--gold);letter
 .meta{padding:10px 12px 12px}
 .meta b{display:block;font-weight:600;font-size:15px;line-height:1.3}
 .meta span{font-size:13px;color:var(--muted)}
+.note{margin:0;color:var(--muted);font-size:14px}
 .empty{text-align:center;color:var(--muted);padding:40px 0;display:none}
 footer{text-align:center;color:var(--muted);font-size:14px;padding:40px 0 60px}
 footer a{color:var(--maroon)}
@@ -90,6 +91,7 @@ footer a{color:var(--maroon)}
       <button data-place="all" aria-pressed="true">All</button>
       <button data-place="in" aria-pressed="false">Indoor</button>
       <button data-place="out" aria-pressed="false">Outdoor</button>
+      <button data-place="cx" aria-pressed="false">Concepts</button>
     </div>
     <div class="chips" id="themes" role="group" aria-label="Theme"></div>
     <div class="find">
@@ -103,7 +105,7 @@ footer a{color:var(--maroon)}
 <p class="empty" id="empty">No design matches. Try another theme or code.</p>
 
 <footer class="wrap">
-  Real setups by MAXX Events &amp; Planners, Madurai. Names on boards are customised for each family.<br>
+  Indoor and Outdoor designs are real MAXX setups, Madurai. Concepts are design previews. Names on boards are customised for each family.<br>
   <a href="https://wa.me/918778667396">WhatsApp +91 87786 67396</a> · <a href="tel:+916369687944">+91 63696 87944</a>
 </footer>
 
@@ -149,21 +151,42 @@ const D = [
   ['IN-ST-19','in','st','White arches with rainbow roses',['White','Colourful'],1,0],
   ['IN-ST-20','in','st','Blue neon waves stage',['Teal','Neon'],1,0],
   ['IN-ST-21','in','st','Gold drapes with neon fan',['Gold','Neon'],1,0],
+  ['IN-ST-22','in','st','Mint drapes with white arches & monogram',['Teal','Colourful'],1,0],
+  ['IN-ST-23','in','st','Pink watercolour backdrop with gold arches',['Pink','Gold'],1,0],
+  ['IN-ST-24','in','st','Red arches with red rose carpet',['Red','Royal'],1,1],
+  ['IN-ST-25','in','st','Grand floral hall with greenery ceiling',['White','Green'],1,1],
+  ['IN-ST-26','in','st','Garden green wall with neon shells',['Green','Neon','Garden'],1,1],
+  ['IN-ST-27','in','st','Crystal curtain with flower arch',['White','Colourful'],1,1],
+  ['IN-ST-28','in','st','Purple hanging florals ceiling',['Purple','White'],1,1],
+  ['IN-ST-29','in','st','Pink drapes with gold arches',['Pink','Gold'],1,1],
   ['IN-TR-01','in','tr','Jasmine strings, wooden sofa & banana leaves',['Traditional','White'],4,1],
   ['IN-TR-02','in','tr','Kolam backdrop with jasmine garlands',['Traditional','Pink'],2,0],
   ['IN-TR-03','in','tr','Temple pooja backdrop',['Traditional','Gold'],1,0],
+  ['IN-TR-04','in','tr','Temple deity stage with peacock pillars',['Traditional','Gold'],1,0],
   ['IN-EN-01','in','en','Floral arch aisle',['Colourful'],2,1],
   ['IN-EN-02','in','en','Arch doorway with floral vine',['White','Gold'],1,0],
+  ['OUT-ST-01','out','st','White drape garden stage',['White','Colourful','Garden'],1,0],
+  ['OUT-ST-02','out','st','Marble panels with gold frames & monogram',['White','Gold'],1,0],
+  ['OUT-ST-03','out','st','Flower walls with light-up letters',['Pink','Colourful'],1,0],
   ['OUT-WK-01','out','wk','Drape tunnel walkway',['White','Pastel'],3,1],
   ['OUT-WK-02','out','wk','Crystal chandelier for walkway',['White'],1,0],
   ['OUT-EN-01','out','en','Pink drape doorway, white flower column',['Pink','White'],1,0],
   ['OUT-EN-02','out','en','Welcome board with floral arch',['Pink','Colourful'],1,0],
+  ['CX-01','cx','cx','Wisteria ceiling with white shell panels',['Pink','White'],1,1],
+  ['CX-02','cx','cx','Ombre rose wall, red to white',['Red','Pink'],1,0],
+  ['CX-03','cx','cx','Pink rose wall with gold frames',['Pink','Gold'],1,1],
+  ['CX-04','cx','cx','All-white calla lily stage',['White'],1,1],
+  ['CX-05','cx','cx','Hexagon frames on a pink rose wall',['Pink','Gold'],1,1],
+  ['CX-06','cx','cx','Blush rose wall with gold ring',['Pink','White'],1,1],
+  ['CX-07','cx','cx','Garden aisle with draped chairs',['Garden','White'],1,0],
+  ['CX-08','cx','cx','Neon fan stage (teal or pink)',['Teal','Pink','Neon'],2,0],
 ];
 const SECTIONS = {
   in:{st:'Stage decor',tr:'Traditional sets',en:'Entrance & walkway'},
-  out:{wk:'Walkway & tunnel',en:'Entrance & welcome'}
+  out:{st:'Stage decor',wk:'Walkway & tunnel',en:'Entrance & welcome'},
+  cx:{cx:'Concept designs'}
 };
-const PLACE = {in:'Indoor',out:'Outdoor'};
+const PLACE = {in:'Indoor',out:'Outdoor',cx:'Concept preview'};
 const WA = '918778667396';
 const items = D.map(([code,place,sec,name,themes,n,vid])=>{
   const k = code.toLowerCase();
@@ -188,10 +211,10 @@ function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 function render(){
   const list=document.getElementById('list'); list.innerHTML='';
   const shown=items.filter(i=>(place==='all'||i.place===place)&&(theme==='All'||i.themes.includes(theme))&&(!q||i.code.includes(q)||i.name.toUpperCase().includes(q.replace(/-/g,' '))));
-  ['in','out'].forEach(p=>Object.entries(SECTIONS[p]).forEach(([s,label])=>{
+  ['in','out','cx'].forEach(p=>Object.entries(SECTIONS[p]).forEach(([s,label])=>{
     const g=shown.filter(i=>i.place===p&&i.sec===s); if(!g.length) return;
     const sec=document.createElement('section');
-    sec.innerHTML=`<h2>${esc(label)} <small>${PLACE[p]}</small></h2><div class="grid"></div>`;
+    sec.innerHTML=`<h2>${esc(label)} <small>${PLACE[p]}</small></h2>${p==='cx'?'<p class="note">Design previews made on computer to show the idea. We build them for your hall; the real setup will differ a little.</p>':''}<div class="grid"></div>`;
     const grid=sec.querySelector('.grid');
     g.forEach(it=>{
       const b=document.createElement('button'); b.className='card'; b.type='button';
@@ -212,7 +235,7 @@ function openV(it){
   lastFocus=document.activeElement;
   document.getElementById('vcode').textContent=it.code;
   document.getElementById('vname').textContent=it.name;
-  document.getElementById('vnote').textContent=`${PLACE[it.place]} · ${it.themes.join(', ')}. Colours and size can be changed.`;
+  document.getElementById('vnote').textContent= it.place==='cx' ? `Concept preview · ${it.themes.join(', ')}. We build it for your hall.` : `${PLACE[it.place]} · ${it.themes.join(', ')}. Colours and size can be changed.`;
   document.getElementById('wa').href=`https://wa.me/${WA}?text=${encodeURIComponent(`Hi MAXX, I like decor ${it.code} (${it.name}). Please share details.`)}`;
   stage.innerHTML=''; dots.innerHTML='';
   const media=[...it.photos.map(src=>({src})), ...(it.video?[{src:it.video,video:true}]:[])];
