@@ -9,7 +9,25 @@ const SHEETS_URL = "https://script.google.com/macros/s/AKfycbxRPtvhaNhVA3w24b3lu
 const VEG_MENUS = window.VEG_MENUS || {};
 const MENU_CATEGORIES = window.MENU_CATEGORIES || [];
 
-const emptyVegMenus = () => ({ breakfast: [], lunch: [], dinner: [] });
+const emptyVegMenus = () => ({ breakfast: [], lunch: [], dinner: [], nonveg: [], nonveg_extras: [] });
+// Non-veg menus and extra items. No prices here: the client never sees rates.
+const SWEET = "Sweet (Bread Halwa / Muthanjan or Kesari)";
+const BIRYANI_SIDES = [SWEET, "Onion Raitha", "Brinjal Gravy", "Banana leaf (ilai)", "Water bottle"];
+const NONVEG_MENUS = [
+  { name: "Chicken Biryani Menu", items: ["Chicken Biryani", "Chicken 65", ...BIRYANI_SIDES] },
+  { name: "Mutton Biryani Menu", items: ["Mutton Biryani", "Chicken 65", ...BIRYANI_SIDES] },
+];
+const VEG_BIRYANI_MENU = { name: "Veg Biryani Menu", items: ["Veg Biryani", "Gobi 65", ...BIRYANI_SIDES] };
+const NONVEG_EXTRAS = [
+  "Chicken 65", "Chicken Lollipop", "Pepper Chicken Fry", "Chicken Chettinad Gravy", "Chicken Salna",
+  "Mutton Chukka", "Mutton Kuzhambu", "Mutton Kola Urundai", "Fish Fry", "Fish Curry", "Prawn Masala",
+  "Nethili Fry", "Egg Masala", "Boiled Egg", "Bun Parotta", "Kothu Parotta",
+];
+// Veg Biryani Menu is offered with the lunch and dinner veg menus.
+function vegMenusFor(tab) {
+  const list = (window.VEG_MENUS || VEG_MENUS)[tab] || [];
+  return tab === "lunch" || tab === "dinner" ? [VEG_BIRYANI_MENU, ...list] : list;
+}
 // Guests per meal, because breakfast, lunch and dinner often have different counts.
 const MEALS = [["breakfast", "Breakfast", "🌅"], ["lunch", "Lunch", "☀️"], ["dinner", "Dinner", "🌙"]];
 const emptyMealCounts = () => ({ breakfast: { veg: "", nonveg: "" }, lunch: { veg: "", nonveg: "" }, dinner: { veg: "", nonveg: "" } });
@@ -28,15 +46,19 @@ function mealCountsForSave(mc) {
 }
 
 function totalVegMenusSelected(vegMenus) {
-  return Object.values(vegMenus || {}).flat().length;
+  return MENU_CATEGORIES.reduce((n, cat) => n + ((vegMenus || {})[cat.id] || []).length, 0);
 }
 
 function formatVegMenusText(vegMenus) {
-  return MENU_CATEGORIES.map(cat => {
-    const sel = (vegMenus || {})[cat.id] || [];
+  const vm = vegMenus || {};
+  const out = MENU_CATEGORIES.map(cat => {
+    const sel = vm[cat.id] || [];
     if (!sel.length) return null;
     return `${cat.icon} ${cat.label}: ${sel.join(", ")}`;
-  }).filter(Boolean).join(" | ");
+  });
+  if ((vm.nonveg || []).length) out.push(`🍗 Non-veg menu: ${vm.nonveg.join(", ")}`);
+  if ((vm.nonveg_extras || []).length) out.push(`🍗 Extra non-veg items: ${vm.nonveg_extras.join(", ")}`);
+  return out.filter(Boolean).join(" | ");
 }
 
 function hasVegCatering(form) {
@@ -95,7 +117,11 @@ function buildQuoteMessage({ form, code, editing, food, eventLabel, venueLabel, 
       const sel = (form.vegMenus || {})[cat.id] || [];
       if (sel.length) L.push(`   Veg menu (${cat.label}): ${sel.join(", ")}`);
     });
-    if (food === "nonveg" || food === "both") L.push("   Non-veg menu: we will share options");
+    if (food === "nonveg" || food === "both") {
+      const nm = (form.vegMenus || {}).nonveg || [], nx = (form.vegMenus || {}).nonveg_extras || [];
+      L.push(nm.length ? `   Non-veg menu: ${nm.join(", ")}` : "   Non-veg menu: to discuss");
+      if (nx.length) L.push(`   Extra non-veg items: ${nx.join(", ")}`);
+    }
   }
 
   const gifts = parseInt(form.giftCount, 10) || 0, invites = parseInt(form.inviteCount, 10) || 0;
@@ -767,7 +793,11 @@ function App() {
       const mc = {};
       MEALS.forEach(([id]) => { mc[id] = { veg: keepVeg ? f.mealCounts[id].veg : "", nonveg: keepNv ? f.mealCounts[id].nonveg : "" }; });
       return { ...f, mealCounts: mc, vegCount: mealSummary(mc, "veg"), nonVegCount: mealSummary(mc, "nonveg"),
-        vegMenus: keepVeg ? f.vegMenus : emptyVegMenus() };
+        vegMenus: {
+          ...emptyVegMenus(),
+          ...(keepVeg ? { breakfast: f.vegMenus.breakfast || [], lunch: f.vegMenus.lunch || [], dinner: f.vegMenus.dinner || [] } : {}),
+          ...(keepNv ? { nonveg: f.vegMenus.nonveg || [], nonveg_extras: f.vegMenus.nonveg_extras || [] } : {}),
+        } };
     });
   };
   const extraCountsForSave = () => {
@@ -1048,18 +1078,30 @@ function App() {
                     ))}
                   </div>
                   <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
-                    {((window.VEG_MENUS || VEG_MENUS)[menuTab] || []).map(menu => (
+                    {vegMenusFor(menuTab).map(menu => (
                       <MenuCard key={menu.name} menu={menu} selected={(form.vegMenus[menuTab] || []).includes(menu.name)} onToggle={() => toggleVegMenu(menuTab, menu.name)} />
                     ))}
                   </div>
                 </div>
               )}
               {wantsNonVeg && (
-                <div style={{ marginBottom:6 }}>
-                  <p style={{ fontSize:13, color:MUTED, margin:0 }}>We share non-veg menu options on WhatsApp.</p>
+                <div style={{ marginBottom:14 }}>
+                  <label style={labelStyle}>Non-veg menus (optional)</label>
+                  <div style={{ display:"flex", flexDirection:"column", gap:8, marginBottom:14 }}>
+                    {NONVEG_MENUS.map(menu => (
+                      <MenuCard key={menu.name} menu={menu} selected={(form.vegMenus.nonveg || []).includes(menu.name)} onToggle={() => toggleVegMenu("nonveg", menu.name)} />
+                    ))}
+                  </div>
+                  <div id="nv-extras-label" style={labelStyle}>Add more non-veg items (optional)</div>
+                  <p style={{ fontSize:13, color:MUTED, margin:"0 0 10px" }}>Pick any items you want on top of the menu, or to build your own.</p>
+                  <div role="group" aria-labelledby="nv-extras-label" style={{ display:"flex", flexWrap:"wrap", gap:8 }}>
+                    {NONVEG_EXTRAS.map(item => (
+                      <RadioPill key={item} small label={item} selected={(form.vegMenus.nonveg_extras || []).includes(item)} onClick={() => toggleVegMenu("nonveg_extras", item)} />
+                    ))}
+                  </div>
                 </div>
               )}
-              {food && food !== "none" && <p style={{ fontSize:13, color:MUTED, margin:"10px 0 0" }}>Catering from ₹150 veg and ₹200 non-veg per plate. Minimum 300 plates.</p>}
+              {food && food !== "none" && <p style={{ fontSize:13, color:MUTED, margin:"10px 0 0" }}>Minimum 300 plates for catering. We'll confirm the final menu with you.</p>}
             </Section>
 
             <label htmlFor="f-notes" style={{ ...labelStyle, marginTop:8 }}>Anything we should know? (optional)</label>
@@ -1099,6 +1141,8 @@ function App() {
               {needGifts && form.giftCount && <ReviewRow k="Return gifts" v={form.giftCount} />}
               {needInvites && form.inviteCount && <ReviewRow k="Printed invitations" v={form.inviteCount} />}
               {vegMenuCount > 0 && <ReviewRow k="Veg menus" v={`${vegMenuCount} chosen`} />}
+              {(form.vegMenus.nonveg || []).length > 0 && <ReviewRow k="Non-veg menu" v={form.vegMenus.nonveg.join(", ")} />}
+              {(form.vegMenus.nonveg_extras || []).length > 0 && <ReviewRow k="Extra non-veg" v={`${form.vegMenus.nonveg_extras.length} items`} />}
               {form.notes && <ReviewRow k="Notes" v={form.notes} />}
             </ReviewCard>
             {saveError && (

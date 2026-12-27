@@ -212,7 +212,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="admin/config.js"></script>
 <script src="admin/js/auth.js"></script>
-<script src="js/maxx-leads.js?v=20261225b"></script>
+<script src="js/maxx-leads.js?v=20261227"></script>
 <script src="admin/js/offline-cache.js"></script>
 <script src="admin/js/admin-nav.js?v=20261221b" defer></script>
 <script src="admin/js/lead-alerts.js"></script>
@@ -232,6 +232,7 @@
   var drawerId = null;
   var drawerActivity = [];
   var filters = { q: '', status: 'all', channel: 'all', basis: 'received', range: 'all', from: '', to: '', order: 'desc', trash: false };
+  function canQuote() { return !!me && ['platform_owner', 'superadmin'].indexOf(me.role) !== -1; }
   function canManage() { return !!me && ['platform_owner', 'superadmin', 'opsadmin'].indexOf(me.role) !== -1; }
   function applyTrashView() {
     leads = allLeads.filter(function (l) { return filters.trash ? !!l.deletedAt : !l.deletedAt; });
@@ -641,7 +642,8 @@
       return '<div class="svc"><b>' + esc(k) + '</b><ul>' + l.services[k].map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul></div>';
     }).join('');
     var menus = Object.keys(l.vegMenus || {}).filter(function (k) { return (l.vegMenus[k] || []).length; }).map(function (k) {
-      return '<div class="svc"><b>' + esc(k) + '</b><ul>' + l.vegMenus[k].map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul></div>';
+      var MENU_LABELS = { breakfast: 'Breakfast (veg)', lunch: 'Lunch (veg)', dinner: 'Dinner (veg)', nonveg: 'Non-veg menu', nonveg_extras: 'Extra non-veg items' };
+      return '<div class="svc"><b>' + esc(MENU_LABELS[k] || k) + '</b><ul>' + l.vegMenus[k].map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul></div>';
     }).join('');
 
     var tel = l.phoneE164 ? 'tel:+' + esc(l.phoneE164) : 'tel:' + esc(l.phone);
@@ -690,6 +692,11 @@
         '<button class="btn-ui btn-sm" id="waCopy" type="button">Copy text</button></div>' +
         '<p class="wa-hint">Press Send in WhatsApp. The lead is logged as contacted.</p>' +
       '</div></details></div>' +
+
+      (canQuote() && !l.deletedAt ? '<div class="section"><h3 class="section-title">Quotation</h3>' +
+        '<p class="cell-sub" style="margin:0 0 10px">A draft is built from what the client picked. Check the prices, pick a template, then send it on WhatsApp. Only you can see this.</p>' +
+        '<div class="row-gap"><a class="btn-ui btn-solid btn-sm" id="quoteLink" href="admin/quote.html?lead=' + encodeURIComponent(l.id) + '">💰 Open quotation</a>' +
+        '<a class="btn-ui btn-sm" href="admin/rates.html">Rate card</a></div></div>' : '') +
 
       (l.deletedAt ? '' : '<div class="section"><h3 class="section-title">Client edit link</h3>' +
         '<p class="cell-sub" style="margin:0 0 10px">A private link for this client only. They can change their event, date, venue, budget, services and food, and it updates this same lead (' + esc(l.quoteCode || '') + ').</p>' +

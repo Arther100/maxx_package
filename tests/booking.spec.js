@@ -292,3 +292,37 @@ test('return gifts and printed invitations ask for a count, and the WhatsApp quo
   const p = calls.find((c) => c.name === 'create_public_lead').body.payload;
   expect(p.extra_counts).toEqual({ return_gifts: 500, printed_invitations: 800 });
 });
+
+test('non-veg menus and extra non-veg items can be picked, with no prices shown', async ({ page }) => {
+  const calls = await blockLiveServices(page, {
+    onRpc: (name) => name === 'create_public_lead' ? { id: 'x', quote_code: 'MX-NV', status: 'New' } : { quote_code: 'D', token: 't' },
+  });
+  await page.goto('/booking_form/');
+  await fillToExtras(page);
+  await page.locator('[aria-pressed]').filter({ visible: true }).nth(0).click();
+  await page.getByRole('button', { name: 'Both', exact: true }).click();
+  await page.getByLabel('Lunch veg guests').fill('200');
+  await page.getByLabel('Dinner non-veg guests').fill('300');
+  // Veg Biryani Menu sits with the lunch and dinner veg menus.
+  await page.getByRole('button', { name: 'Lunch', exact: true }).click();
+  await page.getByRole('button', { name: /Veg Biryani Menu/ }).click();
+  await expect(page.getByText('Non-veg menus (optional)')).toBeVisible();
+  const chicken = page.getByRole('button', { name: /Chicken Biryani Menu/ });
+  await chicken.click();
+  await page.getByRole('button', { name: 'Fish Fry' }).click();
+  await page.getByRole('button', { name: 'Mutton Chukka' }).click();
+  // Nothing in the food section shows a rupee price.
+  const food = page.locator('text=Food and catering *').locator('xpath=ancestor::div[1]/..');
+  await expect(food).not.toContainText('₹');
+  await page.getByRole('button', { name: /^Continue$/ }).click();
+  await expect(page.locator('text=Non-veg menu').locator('..')).toContainText('Chicken Biryani Menu');
+  const waReq = page.waitForRequest(/wa\.me/);
+  await page.getByRole('button', { name: /Confirm My Request/ }).click();
+  const msg = decodeURIComponent(new URL((await waReq).url()).searchParams.get('text') || '');
+  expect(msg).toContain('Non-veg menu: Chicken Biryani Menu');
+  expect(msg).toContain('Extra non-veg items: Fish Fry, Mutton Chukka');
+  const p = calls.find((c) => c.name === 'create_public_lead').body.payload;
+  expect(p.veg_menus.nonveg).toEqual(['Chicken Biryani Menu']);
+  expect(p.veg_menus.nonveg_extras).toEqual(['Fish Fry', 'Mutton Chukka']);
+  expect(p.veg_menus.lunch).toEqual(['Veg Biryani Menu']);
+});
