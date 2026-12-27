@@ -91,7 +91,8 @@ set search_path = public
 as $$
   select case
     when public.is_platform_owner_auth() then
-      (select o.id from public.organizations o where o.name = 'MAXX Events' order by o.created_at limit 1)
+      (select o.id from public.organizations o where o.name = 'MAXX Events'
+       order by (select count(*) from public.leads l where l.organization_id = o.id) desc, o.created_at limit 1)
     else public.current_auth_organization_id()
   end;
 $$;
@@ -332,7 +333,8 @@ do $seed$
 declare
   v_org uuid;
 begin
-  select o.id into v_org from public.organizations o where o.name = 'MAXX Events' order by o.created_at limit 1;
+  select o.id into v_org from public.organizations o where o.name = 'MAXX Events'
+  order by (select count(*) from public.leads l where l.organization_id = o.id) desc, o.created_at limit 1;
   if v_org is null then return; end if;
   insert into public.quote_rate_items
     (kind, category, name, unit, rate, low, high, source, notes, form_service, tier, meal, food_type, dishes, sort, organization_id)
