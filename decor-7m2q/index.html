@@ -24,7 +24,7 @@ h1{font-family:var(--serif);font-weight:400;color:var(--maroon);font-size:clamp(
 .lede b{color:var(--maroon);font-weight:600}
 .bar{position:sticky;top:0;z-index:5;background:rgba(251,248,242,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-top:22px}
 .bar .wrap{display:flex;flex-direction:column;gap:10px;padding-top:12px;padding-bottom:12px}
-.seg{display:flex;gap:6px;justify-content:center}
+.seg{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 .seg button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 18px;cursor:pointer;font-weight:600;font-size:15px}
 .seg button[aria-pressed=true]{background:var(--maroon);color:var(--ivory);border-color:var(--maroon)}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
@@ -91,6 +91,8 @@ footer a{color:var(--maroon)}
       <button data-place="all" aria-pressed="true">All</button>
       <button data-place="in" aria-pressed="false">Indoor</button>
       <button data-place="out" aria-pressed="false">Outdoor</button>
+      <button data-place="mn" aria-pressed="false">Menus</button>
+      <button data-place="rl" aria-pressed="false">Reels</button>
       <button data-place="cx" aria-pressed="false">Concepts</button>
     </div>
     <div class="chips" id="themes" role="group" aria-label="Theme"></div>
@@ -252,13 +254,22 @@ const D = [
   ['CX-10','cx','cx','Peach bow drape with flower cot',['Concept'],1,0],
   ['CX-11','cx','cx','Night drape mandap, yellow & pink',['Concept'],1,0],
   ['CX-12','cx','cx','Red rose wall with pink sofa',['Concept'],1,0],
+  ['MN-01','mn','mn','Biryani package: chicken, mutton & veg',['Food','Non-veg'],1,0],
+  ['MN-02','mn','mn','Veg menu combos 01-09 (3 pages)',['Food','Veg'],3,0],
+  ['MN-03','mn','mn','Veg menu combos, all 9 on one page',['Food','Veg'],1,0],
+  ['RL-01','rl','rl','Reel: our team at work, setup to grand stage',['Reel'],1,1],
+  ['RL-02','rl','rl','Reel: traditional wedding day',['Reel'],1,1],
+  ['RL-03','rl','rl','Reel: food & services',['Reel','Food'],1,1],
+  ['RL-04','rl','rl','Reel: butterfly arch stage',['Reel'],1,1],
 ];
 const SECTIONS = {
   in:{st:'Stage decor',tr:'Traditional sets',bs:'Baby shower & valaikappu',nc:'Naming ceremony & cradle',en:'Entrance & walkway',wb:'Welcome boards'},
   out:{st:'Stage decor',tr:'Traditional sets',sr:'Showreels',wb:'Welcome boards',bs:'Baby shower & valaikappu',wk:'Walkway & tunnel',en:'Entrance & welcome'},
-  cx:{cx:'Concept designs'}
+  cx:{cx:'Concept designs'},
+  mn:{mn:'Food menus'},
+  rl:{rl:'Reels & videos'}
 };
-const PLACE = {in:'Indoor',out:'Outdoor',cx:'Concept preview'};
+const PLACE = {in:'Indoor',out:'Outdoor',cx:'Concept preview',mn:'Menu card',rl:'MAXX reel'};
 const WA = '918778667396';
 const items = D.map(([code,place,sec,name,themes,n,vid])=>{
   const k = code.toLowerCase();
@@ -283,7 +294,7 @@ function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 function render(){
   const list=document.getElementById('list'); list.innerHTML='';
   const shown=items.filter(i=>(place==='all'||i.place===place)&&(theme==='All'||i.themes.includes(theme))&&(!q||i.code.includes(q)||i.name.toUpperCase().includes(q.replace(/-/g,' '))));
-  ['in','out','cx'].forEach(p=>Object.entries(SECTIONS[p]).forEach(([s,label])=>{
+  ['in','out','mn','rl','cx'].forEach(p=>Object.entries(SECTIONS[p]).forEach(([s,label])=>{
     const g=shown.filter(i=>i.place===p&&i.sec===s); if(!g.length) return;
     const sec=document.createElement('section');
     sec.innerHTML=`<h2>${esc(label)} <small>${PLACE[p]}</small></h2>${p==='cx'?'<p class="note">Design previews made on computer to show the idea. We build them for your hall; the real setup will differ a little.</p>':''}<div class="grid"></div>`;
@@ -307,7 +318,7 @@ function openV(it){
   lastFocus=document.activeElement;
   document.getElementById('vcode').textContent=it.code;
   document.getElementById('vname').textContent=it.name;
-  document.getElementById('vnote').textContent= it.place==='cx' ? `Concept preview · ${it.themes.join(', ')}. We build it for your hall.` : `${PLACE[it.place]} · ${it.themes.join(', ')}. Colours and size can be changed.`;
+  document.getElementById('vnote').textContent= it.place==='mn' ? 'Menu card · Ask us to customise it for your function.' : it.place==='rl' ? 'MAXX reel · Real work by our team.' : it.place==='cx' ? `Concept preview · ${it.themes.join(', ')}. We build it for your hall.` : `${PLACE[it.place]} · ${it.themes.join(', ')}. Colours and size can be changed.`;
   document.getElementById('wa').href=`https://wa.me/${WA}?text=${encodeURIComponent(`Hi MAXX, I like decor ${it.code} (${it.name}). Please share details.`)}`;
   stage.innerHTML=''; dots.innerHTML='';
   const media=[...it.photos.map(src=>({src})), ...(it.video?[{src:it.video,video:true}]:[])];
