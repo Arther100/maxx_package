@@ -91,6 +91,7 @@ footer a{color:var(--maroon)}
       <button data-place="all" aria-pressed="true">All</button>
       <button data-place="in" aria-pressed="false">Indoor</button>
       <button data-place="out" aria-pressed="false">Outdoor</button>
+      <button data-place="gl" aria-pressed="false">Garlands</button>
       <button data-place="mn" aria-pressed="false">Menus</button>
       <button data-place="rl" aria-pressed="false">Reels</button>
       <button data-place="cx" aria-pressed="false">Concepts</button>
@@ -261,15 +262,52 @@ const D = [
   ['RL-02','rl','rl','Reel: traditional wedding day',['Reel'],1,1],
   ['RL-03','rl','rl','Reel: food & services',['Reel','Food'],1,1],
   ['RL-04','rl','rl','Reel: butterfly arch stage',['Reel'],1,1],
+  ['GL-01','gl','gl','Peach rose garland with baby breath',['Peach', 'White'],1,0],
+  ['GL-02','gl','gl','Red rose petal garland with gold bands',['Red', 'Gold'],1,0],
+  ['GL-03','gl','gl','Red rose garland with jasmine & gold',['Red', 'White'],1,0],
+  ['GL-04','gl','gl','Red rose garland, green & gold bands',['Red', 'Green'],1,0],
+  ['GL-05','gl','gl','Rose petal garland with green ties',['Red', 'Green'],1,0],
+  ['GL-06','gl','gl','Red & peach rose bud garland with pearls',['Red', 'Peach'],1,0],
+  ['GL-07','gl','gl','Pink & red rose bud garland (artificial)',['Pink', 'Artificial'],1,0],
+  ['GL-08','gl','gl','Jasmine garland with rose panel',['White', 'Red'],1,0],
+  ['GL-09','gl','gl','Jasmine & lotus bud garland',['White', 'Pink'],1,0],
+  ['GL-10','gl','gl','Peach rose garland with purple filler',['Peach', 'Purple'],1,0],
+  ['GL-11','gl','gl','Red, yellow & peach tri-colour garland',['Red', 'Yellow'],1,0],
+  ['GL-12','gl','gl','Jasmine garland with red & green bands',['White', 'Red'],1,0],
+  ['GL-13','gl','gl','Jasmine & lotus garland with gold bands',['White', 'Pink'],1,0],
+  ['GL-14','gl','gl','Red & pink rose garland with baby breath',['Red', 'Pink'],1,0],
+  ['GL-15','gl','gl','White & green chrysanthemum garland',['White', 'Green'],1,0],
+  ['GL-16','gl','gl','Pink rose garland, jasmine & gold bands',['Pink', 'Gold'],1,0],
+  ['GL-17','gl','gl','Orange & maroon petal garland',['Orange', 'Red'],1,0],
+  ['GL-18','gl','gl','Jasmine garland with lotus & red bands',['White', 'Red'],1,0],
+  ['GL-19','gl','gl','Jasmine & lotus garland on gold ties',['White', 'Pink'],1,0],
+  ['GL-20','gl','gl','Peach & red rose garland with tassels',['Peach', 'Red'],1,0],
+  ['GL-21','gl','gl','Peach & red swirl rose garland',['Peach', 'Red'],1,0],
+  ['GL-22','gl','gl','Pink lotus garland with red filler',['Pink', 'Red'],1,0],
+  ['GL-23','gl','gl','Jasmine & red rose garland with gold bands',['White', 'Red'],1,0],
+  ['GL-24','gl','gl','Jasmine-lotus & pink rose garland sets',['White', 'Pink'],1,0],
+  ['GL-25','gl','gl','Peach & red banded petal garland',['Peach', 'Red'],1,0],
+  ['GL-26','gl','gl','Peach-red & red swirl garlands',['Red', 'Peach'],1,0],
+  ['GL-27','gl','gl','Pink petal swirl garland with gold roses',['Pink', 'Gold'],1,0],
+  ['GL-28','gl','gl','Peach garland with red & gold panels',['Peach', 'Red'],1,0],
+  ['GL-29','gl','gl','Red & white jasmine-panel garlands',['Red', 'White'],1,0],
+  ['GL-30','gl','gl','Jasmine garland with pink rose panels',['White', 'Pink'],1,0],
+  ['GL-31','gl','gl','Peach rose & baby breath garland',['Peach', 'White'],1,0],
+  ['GL-32','gl','gl','Jasmine & lotus garland with red bands',['White', 'Pink'],1,0],
+  ['GL-33','gl','gl','Jasmine garland with red & gold panels',['White', 'Red'],1,0],
+  ['GL-34','gl','gl','Red & white rose bud garland with gold roses',['Red', 'Gold'],1,0],
+  ['GL-35','gl','gl','Jasmine & lotus garland with green dots',['White', 'Pink'],1,0],
+  ['IN-EN-04','in','en','Jasmine string doorway with lotus stands',['White','Pink','Traditional'],1,0],
 ];
 const SECTIONS = {
   in:{st:'Stage decor',tr:'Traditional sets',bs:'Baby shower & valaikappu',nc:'Naming ceremony & cradle',en:'Entrance & walkway',wb:'Welcome boards'},
   out:{st:'Stage decor',tr:'Traditional sets',sr:'Showreels',wb:'Welcome boards',bs:'Baby shower & valaikappu',wk:'Walkway & tunnel',en:'Entrance & welcome'},
   cx:{cx:'Concept designs'},
+  gl:{gl:'Bride & groom garlands'},
   mn:{mn:'Food menus'},
   rl:{rl:'Reels & videos'}
 };
-const PLACE = {in:'Indoor',out:'Outdoor',cx:'Concept preview',mn:'Menu card',rl:'MAXX reel'};
+const PLACE = {in:'Indoor',out:'Outdoor',cx:'Concept preview',gl:'Garland (malai) pair',mn:'Menu card',rl:'MAXX reel'};
 const WA = '918778667396';
 const items = D.map(([code,place,sec,name,themes,n,vid])=>{
   const k = code.toLowerCase();
@@ -294,7 +332,7 @@ function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 function render(){
   const list=document.getElementById('list'); list.innerHTML='';
   const shown=items.filter(i=>(place==='all'||i.place===place)&&(theme==='All'||i.themes.includes(theme))&&(!q||i.code.includes(q)||i.name.toUpperCase().includes(q.replace(/-/g,' '))));
-  ['in','out','mn','rl','cx'].forEach(p=>Object.entries(SECTIONS[p]).forEach(([s,label])=>{
+  ['in','out','gl','mn','rl','cx'].forEach(p=>Object.entries(SECTIONS[p]).forEach(([s,label])=>{
     const g=shown.filter(i=>i.place===p&&i.sec===s); if(!g.length) return;
     const sec=document.createElement('section');
     sec.innerHTML=`<h2>${esc(label)} <small>${PLACE[p]}</small></h2>${p==='cx'?'<p class="note">Design previews made on computer to show the idea. We build them for your hall; the real setup will differ a little.</p>':''}<div class="grid"></div>`;
@@ -318,7 +356,7 @@ function openV(it){
   lastFocus=document.activeElement;
   document.getElementById('vcode').textContent=it.code;
   document.getElementById('vname').textContent=it.name;
-  document.getElementById('vnote').textContent= it.place==='mn' ? 'Menu card · Ask us to customise it for your function.' : it.place==='rl' ? 'MAXX reel · Real work by our team.' : it.place==='cx' ? `Concept preview · ${it.themes.join(', ')}. We build it for your hall.` : `${PLACE[it.place]} · ${it.themes.join(', ')}. Colours and size can be changed.`;
+  document.getElementById('vnote').textContent= it.place==='gl' ? 'Garland pair · Fresh flowers, colours can be changed.' : it.place==='mn' ? 'Menu card · Ask us to customise it for your function.' : it.place==='rl' ? 'MAXX reel · Real work by our team.' : it.place==='cx' ? `Concept preview · ${it.themes.join(', ')}. We build it for your hall.` : `${PLACE[it.place]} · ${it.themes.join(', ')}. Colours and size can be changed.`;
   document.getElementById('wa').href=`https://wa.me/${WA}?text=${encodeURIComponent(`Hi MAXX, I like decor ${it.code} (${it.name}). Please share details.`)}`;
   stage.innerHTML=''; dots.innerHTML='';
   const media=[...it.photos.map(src=>({src})), ...(it.video?[{src:it.video,video:true}]:[])];
