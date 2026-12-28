@@ -91,6 +91,7 @@ footer a{color:var(--maroon)}
       <button data-place="all" aria-pressed="true">All</button>
       <button data-place="in" aria-pressed="false">Indoor</button>
       <button data-place="out" aria-pressed="false">Outdoor</button>
+      <button data-place="u60" aria-pressed="false">Under ₹60K</button>
       <button data-place="gl" aria-pressed="false">Garlands</button>
       <button data-place="mn" aria-pressed="false">Menus</button>
       <button data-place="rl" aria-pressed="false">Reels</button>
@@ -298,16 +299,41 @@ const D = [
   ['GL-34','gl','gl','Red & white rose bud garland with gold roses',['Red', 'Gold'],1,0],
   ['GL-35','gl','gl','Jasmine & lotus garland with green dots',['White', 'Pink'],1,0],
   ['IN-EN-04','in','en','Jasmine string doorway with lotus stands',['White','Pink','Traditional'],1,0],
+  ['U60-01','u60','u60','Gold arches with red & white roses',['Gold', 'Red'],1,0],
+  ['U60-02','u60','u60','Lotus rose wall with candle stands',['Red', 'White', 'Traditional'],1,0],
+  ['U60-03','u60','u60','Gold arch frames with carved swing',['Gold', 'Pink'],1,0],
+  ['U60-04','u60','u60','Peacock backdrop with green drapes',['Green', 'Peacock'],1,0],
+  ['U60-05','u60','u60','White arches with burgundy roses',['White', 'Burgundy'],1,0],
+  ['U60-06','u60','u60','Twig ring with monogram',['White', 'Pink'],1,0],
+  ['U60-07','u60','u60','Marble & stripe panels with rose sprays',['White', 'Pink'],1,0],
+  ['U60-08','u60','u60','Pink panel with gold monogram',['Pink', 'Gold'],1,0],
+  ['U60-09','u60','u60','All-white drapes with fairy lights',['White', 'Green'],1,0],
+  ['U60-10','u60','u60','Glowing petal backdrop, white florals',['Peach', 'White'],1,0],
+  ['U60-11','u60','u60','Rose-gold panels with flower columns',['Peach', 'Rose gold'],1,0],
+  ['U60-12','u60','u60','Teal marble with white rings',['Teal', 'White'],1,0],
+  ['U60-13','u60','u60','Gold frames with Ganesha monogram',['Gold', 'Traditional'],1,0],
+  ['U60-14','u60','u60','Lilac drapes with glowing petals',['Lilac', 'White'],1,0],
+  ['U60-15','u60','u60','Cream arches with mauve florals',['Cream', 'Mauve'],1,0],
+  ['U60-16','u60','u60','Pink floral arches with chandeliers',['Pink', 'Purple'],2,0],
+  ['U60-17','u60','u60','Lotus panel with temple arches',['Peach', 'Yellow', 'Traditional'],1,0],
+  ['U60-18','u60','u60','Ivory drapes with purple florals',['White', 'Purple'],1,0],
+  ['U60-19','u60','u60','White frames with green rose corners',['White', 'Green'],1,0],
+  ['U60-20','u60','u60','Teal drapes with glowing lotus',['Teal', 'White'],1,0],
+  ['U60-21','u60','u60','Pink story wall with rose borders',['Pink', 'Peach'],1,0],
+  ['U60-22','u60','u60','Purple flower ring with glowing blooms',['Purple', 'White'],2,0],
+  ['U60-23','u60','u60','Flower wall with green panels',['Pink', 'Green'],1,0],
+  ['U60-24','u60','u60','Fairy-light drapes with rose corners',['White', 'Peach'],1,0],
 ];
 const SECTIONS = {
   in:{st:'Stage decor',tr:'Traditional sets',bs:'Baby shower & valaikappu',nc:'Naming ceremony & cradle',en:'Entrance & walkway',wb:'Welcome boards'},
   out:{st:'Stage decor',tr:'Traditional sets',sr:'Showreels',wb:'Welcome boards',bs:'Baby shower & valaikappu',wk:'Walkway & tunnel',en:'Entrance & welcome'},
   cx:{cx:'Concept designs'},
+  u60:{u60:'Stage designs under ₹60K'},
   gl:{gl:'Bride & groom garlands'},
   mn:{mn:'Food menus'},
   rl:{rl:'Reels & videos'}
 };
-const PLACE = {in:'Indoor',out:'Outdoor',cx:'Concept preview',gl:'Garland (malai) pair',mn:'Menu card',rl:'MAXX reel'};
+const PLACE = {in:'Indoor',out:'Outdoor',cx:'Concept preview',u60:'Under ₹60K',gl:'Garland (malai) pair',mn:'Menu card',rl:'MAXX reel'};
 const WA = '918778667396';
 const items = D.map(([code,place,sec,name,themes,n,vid])=>{
   const k = code.toLowerCase();
@@ -332,7 +358,7 @@ function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 function render(){
   const list=document.getElementById('list'); list.innerHTML='';
   const shown=items.filter(i=>(place==='all'||i.place===place)&&(theme==='All'||i.themes.includes(theme))&&(!q||i.code.includes(q)||i.name.toUpperCase().includes(q.replace(/-/g,' '))));
-  ['in','out','gl','mn','rl','cx'].forEach(p=>Object.entries(SECTIONS[p]).forEach(([s,label])=>{
+  ['in','out','u60','gl','mn','rl','cx'].forEach(p=>Object.entries(SECTIONS[p]).forEach(([s,label])=>{
     const g=shown.filter(i=>i.place===p&&i.sec===s); if(!g.length) return;
     const sec=document.createElement('section');
     sec.innerHTML=`<h2>${esc(label)} <small>${PLACE[p]}</small></h2>${p==='cx'?'<p class="note">Design previews made on computer to show the idea. We build them for your hall; the real setup will differ a little.</p>':''}<div class="grid"></div>`;
